@@ -16,13 +16,66 @@ The website's UI and engines in a native macOS window (Tauri 2). Plan, decisions
 
 ## Build and run
 
+Build outside `~/Desktop`: with iCloud "Desktop & Documents", the file provider tags new folders there with Finder
+attributes, and codesign refuses to sign an app that carries them. The scripts use
+`~/Library/Caches/univerter-desktop/target` unless `CARGO_TARGET_DIR` is set.
+
 ```sh
+export CARGO_TARGET_DIR=~/Library/Caches/univerter-desktop/target
 cd apps/desktop/src-tauri
-cargo tauri build --debug --bundles app   # runs `npm run build:desktop`, then builds Univerter.app
-open target/debug/bundle/macos/Univerter.app
+cargo tauri build --debug --bundles app --config '{"bundle":{"createUpdaterArtifacts":false}}'
+open "$CARGO_TARGET_DIR/debug/bundle/macos/Univerter.app"
 ```
 
 The bundled `.app` is what macOS knows for Dock drops and "Open With" (its Info.plist declares the file types).
+
+## Release
+
+`node scripts/desktop-release.mjs` builds the universal app (Apple Silicon + Intel), the `.dmg` and the signed update
+archive, and writes the release files with `latest.json` to `$CARGO_TARGET_DIR/desktop-release/<version>/`. It doesn't
+publish anything.
+
+Release builds on GitHub: bump `version` in `tauri.conf.json` (and `Cargo.toml`), update `release-notes.md`, commit,
+then push a tag `desktop-v<version>`. `.github/workflows/desktop-release.yml` runs the checks, builds and signs, runs the
+parity self-test, and creates a **draft** release. Nothing is public until the draft is published on GitHub.
+`.github/workflows/desktop-check.yml` runs the checks, the universal build and the public self-test on every push to
+`desktop`.
+
+### Update signing key
+
+Updates are accepted only if they're signed with the update key. Its public half is in `tauri.conf.json`
+(`plugins.updater.pubkey`). The private half must never enter the repository; `.gitignore` excludes `*.key`, and the
+local pre-push hook refuses pushes that contain it.
+
+- **Private key:** `~/.tauri/univerter-updater.key` on the owner's Mac (folder and file readable only by the owner;
+  not in an iCloud-synced folder).
+- **Its password:** the login Keychain, item "Univerter updater signing key" (account `univerter-updater`).
+  `security find-generic-password -s "Univerter updater signing key" -w` prints it.
+- **Backups (owner):** keep the key file *and* its password in a password manager (as a secure note with the file
+  attached), plus one offline copy (an encrypted USB drive, for example). If both are lost, installed apps can't be
+  updated any more and every user has to download the app again by hand.
+- **Release workflow:** the owner adds two repository secrets (Settings → Secrets and variables → Actions):
+  `TAURI_SIGNING_PRIVATE_KEY` (the contents of the key file) and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`. For example:
+
+  ```sh
+  gh secret set TAURI_SIGNING_PRIVATE_KEY < ~/.tauri/univerter-updater.key
+  security find-generic-password -s "Univerter updater signing key" -w | gh secret set TAURI_SIGNING_PRIVATE_KEY_PASSWORD
+  ```
+
+  The workflow runs in the `desktop-release` environment, so required reviewers can be added there.
+
+### Manual checks before publishing a release
+
+Things the self-tests can't do for a person:
+
+1. Download the `.dmg` from the draft and open it. Drag Univerter to Applications and open it, then use "Open Anyway"
+   in System Settings → Privacy & Security.
+2. The first-launch question appears. "Check Automatically" ticks *Univerter → Check for Updates Automatically*; "Don't
+   Check" leaves it unticked. Either answer can be changed in the menu.
+3. Drag files from Finder onto the window: the overlay says "Drop to add N files", the files join the queue, and "Save
+   next to originals" writes results beside them.
+4. Drop files on the Dock icon, use "Open With → Univerter" in Finder, and File → Open… (⌘O).
+5. *Univerter → Check for Updates…* says "up to date" (or offers the update) without freezing the window.
 
 `npm run build:desktop` (repo root) builds the UI into `apps/web/build-desktop/`, which is built into the app.
 
@@ -33,6 +86,8 @@ node scripts/check-crates.mjs                     # 14-day rule for crates (--fi
 (cd apps/desktop/src-tauri && cargo deny --config ../../../deny.toml check)   # licences, advisories, sources
 (cd apps/desktop/src-tauri && cargo test)
 node scripts/desktop-selftest.mjs                 # app vs website, file by file (public fixtures)
+node scripts/desktop-selftest.mjs --release       # the same with the universal release build (--intel: under Rosetta)
+node scripts/desktop-update-test.mjs              # updater end to end against a local server
 node scripts/desktop-selftest.mjs --manifest apps/desktop/selftest/lectures.private.json   # private files, local only
 ```
 
@@ -47,8 +102,10 @@ their files to the app through macOS (`open -a Univerter.app …`, the same Appl
   links open in the browser), downloads, background throttling off.
 - `src/headers.rs`: applies the website's `apps/web/static/_headers` to every response (worker scripts get their
   strict CSP, as on the website).
-- `src/opened.rs`: files and folders from the Dock icon, "Open With" and ⌘O, waiting until the page takes them, and the
-  original's folder for "Save next to originals".
+- `src/opened.rs`: files and folders from the Dock icon, "Open With", ⌘O and drops on the window, waiting until the
+  page takes them, and the original's folder for "Save next to originals".
+- `src/updates.rs`: the first-launch question, daily checks, "Check for Updates…", install and restart.
+- `release-notes.md`: the text of the next GitHub Release (install steps for an app that isn't notarized).
 - `src/files.rs`: native folder and save panels and file writing behind the page's `showDirectoryPicker` /
   `showSaveFilePicker` stand-ins (`src/desktop.js`).
 - `src/selftest.rs`, `src/selftest.js`: the parity harness. `src/spike.js`: the phase 0 WKWebView check

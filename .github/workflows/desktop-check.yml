@@ -1,0 +1,80 @@
+# Desktop app checks (docs/desktop-plan.md, sections 8–9): supply-chain checks, Rust tests, the universal build, and
+# the parity self-test on the public fixtures (app vs website in WebKit, file by file). Nothing is published.
+# Actions are GitHub's own, pinned to full commits of releases at least 14 days old.
+name: Desktop check
+
+on:
+  push:
+    branches: [desktop]
+  pull_request:
+    paths:
+      - 'apps/**'
+      - 'packages/**'
+      - 'scripts/**'
+      - 'deny.toml'
+      - 'rust-toolchain.toml'
+      - 'package-lock.json'
+      - '.github/workflows/desktop-*.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: macos-15
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 26.13.1 # newest 26.x at least 14 days old; .node-version says 26
+      - name: Rust toolchain from rust-toolchain.toml
+        run: rustup show active-toolchain || rustup toolchain install
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/bin/cargo-tauri
+            ~/.cargo/bin/cargo-deny
+            ~/.cargo/bin/cargo-about
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+          key: cargo-${{ runner.os }}-tauri-cli-2.12.6-deny-0.22.0-about-0.9.3-${{ hashFiles('apps/desktop/src-tauri/Cargo.lock') }}
+          restore-keys: cargo-${{ runner.os }}-tauri-cli-2.12.6-deny-0.22.0-about-0.9.3-
+      - name: Pinned Tauri CLI, cargo-deny and cargo-about (their own lockfiles)
+        run: |
+          command -v cargo-tauri || cargo install tauri-cli --version 2.12.6 --locked
+          command -v cargo-deny || cargo install cargo-deny --version 0.22.0 --locked
+          command -v cargo-about || cargo install cargo-about --version 0.9.3 --locked --features cli
+      - run: npm ci
+      - name: npm packages at least 14 days old, no advisories
+        run: node scripts/check-deps.mjs
+      - name: Crates at least 14 days old
+        run: node scripts/check-crates.mjs
+      - name: Crate licences, advisories, sources
+        working-directory: apps/desktop/src-tauri
+        run: cargo deny --config ../../../deny.toml check
+      - name: Crate licence notices are up to date (licenses/rust-crates.html, bundled in the app)
+        working-directory: apps/desktop/src-tauri
+        run: cargo about generate about.hbs -o licenses/rust-crates.html --frozen --fail && git diff --exit-code licenses/
+      - name: Rust tests
+        working-directory: apps/desktop/src-tauri
+        run: cargo test --locked
+      - name: Universal app and .dmg (no update signing here)
+        working-directory: apps/desktop/src-tauri
+        env:
+          CI: 'true'
+          CARGO_TARGET_DIR: ${{ runner.temp }}/target
+        run: cargo tauri build --target universal-apple-darwin --ci --config '{"bundle":{"createUpdaterArtifacts":false}}'
+      - name: Playwright WebKit
+        run: npx playwright install webkit
+      - name: Parity self-test, public fixtures (universal build with the test harness)
+        env:
+          CARGO_TARGET_DIR: ${{ runner.temp }}/target
+        run: node scripts/desktop-selftest.mjs --release --browsers webkit

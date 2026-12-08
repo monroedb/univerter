@@ -9,6 +9,8 @@
 //! - via "input" (default): through the page's file input, like a drop;
 //! - via "open": the files are copied into <out>/<scenario>/ and handed to the running app with
 //!   `open -a Univerter.app …`, the same Apple Event as a Dock drop or "Open With" (needs the bundled .app);
+//! - via "drop": the files are copied into <out>/<scenario>/ and given to the window's native drag-and-drop handler
+//!   (enter, then drop), the code a mouse drop onto the window runs;
 //! - save "folder" (default): "Save to folder…" into <out>/<scenario>/;
 //! - save "originals": "Save next to originals" (via "open" only), i.e. beside the copies in <out>/<scenario>/.
 //! Run it with scripts/desktop-selftest.mjs, which also compares the results with the website's.
@@ -112,12 +114,7 @@ pub fn selftest_file(test: State<'_, Selftest>, index: usize) -> Result<Response
 	std::fs::read(&path).map(Response::new).map_err(|e| format!("{}: {e}", path.display()))
 }
 
-/// via "open": copy the scenario's files into its folder and hand them to this app through Launch Services.
-#[tauri::command]
-pub fn selftest_open(test: State<'_, Selftest>) -> Result<(), String> {
-	let exe = std::env::current_exe().map_err(|e| e.to_string())?;
-	let bundle = exe.ancestors().nth(3).filter(|p| p.extension().is_some_and(|e| e == "app"));
-	let bundle = bundle.ok_or("via \"open\" needs the bundled app (cargo tauri build --debug --bundles app)")?;
+fn copy_inputs(test: &Selftest) -> Result<Vec<PathBuf>, String> {
 	let dir = test.dir.lock().unwrap().clone();
 	let mut copies = vec![];
 	for path in test.current.lock().unwrap().iter() {
@@ -125,6 +122,26 @@ pub fn selftest_open(test: State<'_, Selftest>) -> Result<(), String> {
 		std::fs::copy(path, &copy).map_err(|e| format!("{}: {e}", path.display()))?;
 		copies.push(copy);
 	}
+	Ok(copies)
+}
+
+/// via "drop": copy the scenario's files into its folder and run the window's native drop handler with them.
+#[tauri::command]
+pub fn selftest_drop(app: tauri::AppHandle, test: State<'_, Selftest>) -> Result<(), String> {
+	let paths = copy_inputs(&test)?;
+	let position = tauri::PhysicalPosition::new(400.0, 300.0);
+	crate::on_drag_drop(&app, &tauri::DragDropEvent::Enter { paths: paths.clone(), position });
+	crate::on_drag_drop(&app, &tauri::DragDropEvent::Drop { paths, position });
+	Ok(())
+}
+
+/// via "open": copy the scenario's files into its folder and hand them to this app through Launch Services.
+#[tauri::command]
+pub fn selftest_open(test: State<'_, Selftest>) -> Result<(), String> {
+	let exe = std::env::current_exe().map_err(|e| e.to_string())?;
+	let bundle = exe.ancestors().nth(3).filter(|p| p.extension().is_some_and(|e| e == "app"));
+	let bundle = bundle.ok_or("via \"open\" needs the bundled app (cargo tauri build --debug --bundles app)")?;
+	let copies = copy_inputs(&test)?;
 	let status = std::process::Command::new("/usr/bin/open").arg("-a").arg(bundle).args(&copies).status().map_err(|e| e.to_string())?;
 	if !status.success() {
 		return Err(format!("open -a failed: {status}"));

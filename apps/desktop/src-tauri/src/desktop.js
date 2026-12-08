@@ -144,8 +144,24 @@
 		}).catch((e) => console.error('Univerter: opening files failed', e));
 	}
 
+	// Native drag and drop (src/main.rs, on_drag_drop): the browser's own drag events don't reach the page, so replay
+	// enter/leave for the website's drop overlay, with N placeholder entries so it can say "Drop to add N files".
+	// The files themselves arrive through pullOpened, with their paths known.
+	let dragDepth = 0;
+	function dragEnter(count) {
+		const dt = new DataTransfer();
+		for (let i = 0; i < count; i++) dt.items.add(new File([], `file-${i}`));
+		dragDepth++;
+		window.dispatchEvent(new DragEvent('dragenter', { dataTransfer: dt, bubbles: true, cancelable: true }));
+	}
+	function dragLeave() {
+		for (; dragDepth > 0; dragDepth--) window.dispatchEvent(new DragEvent('dragleave', { bubbles: true, cancelable: true }));
+	}
+
 	window.__univerterDesktop = {
 		pullOpened,
+		dragEnter,
+		dragLeave,
 		/** A batch panel mounted: opened files go to `add`. Returns the detach function. */
 		attach(add) {
 			addFiles = add;

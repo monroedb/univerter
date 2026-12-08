@@ -29,8 +29,16 @@
 		if (!step) return finish(true, 'all scenarios done');
 		const started = Date.now();
 		const files = step.files.map((f) => ({ name: f.name }));
+		// A native drag replays dragenter on the page: the website's own overlay ("Drop to add N files") must show.
+		let sawOverlay = false;
+		const watch = new MutationObserver(() => {
+			if (new RegExp(`Drop to add ${files.length} files?`).test(document.body.innerText)) sawOverlay = true;
+		});
+		watch.observe(document.body, { subtree: true, childList: true, characterData: true });
 		if (step.via === 'open') {
 			await invoke('selftest_open'); // macOS sends the files back to this app, like a Dock drop
+		} else if (step.via === 'drop') {
+			await invoke('selftest_drop'); // the window's native drop handler, as for a mouse drop
 		} else {
 			const dt = new DataTransfer();
 			for (const f of step.files) {
@@ -59,6 +67,7 @@
 		if (Array.isArray(step.ocr) && step.ocr.length && ocrRuns < step.ocr.length) throw new Error(`expected OCR offers on ${step.ocr.join(', ')}, accepted ${ocrRuns}`);
 		const failed = rows().filter((r) => r.dataset.status !== 'done');
 		if (failed.length) throw new Error(`not converted: ${failed.map((r) => r.innerText.replace(/\s+/g, ' ').slice(0, 200)).join(' | ')}`);
+		if (step.via === 'drop' && !sawOverlay) throw new Error('the drop overlay never appeared for a native drag');
 		if (step.save === 'originals') {
 			await until('"Save next to originals"', () => button('Save next to originals'), 10_000).then((b) => b.click());
 			await until('the files to be saved', () => /Saved \d+ files? next to the originals/.test(document.body.innerText), 5 * 60_000);

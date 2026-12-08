@@ -24,3 +24,6 @@ fixtures/**/local/
 apps/web/build-desktop/
 apps/desktop/src-tauri/target/
 apps/desktop/src-tauri/gen/
+
+# Signing keys (updater key lives in ~/.tauri, never here)
+*.key

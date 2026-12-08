@@ -1,7 +1,7 @@
 // Univerter for macOS (docs/desktop-plan.md). The window shows the same UI the website serves, built into the app
 // (apps/web/build-desktop, `npm run build:desktop`) and served by Tauri's custom protocol with the website's own
 // response headers (src/headers.rs). Native code only where the web version can't do the job: saving files, files
-// handed over by macOS (Dock, Open With, ⌘O) and the app menu.
+// handed over by macOS (Dock, Open With, ⌘O, drops on the window), updates and the app menu.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod files;
@@ -9,13 +9,14 @@ mod headers;
 mod opened;
 #[cfg(feature = "selftest")]
 mod selftest;
+mod updates;
 
 use std::sync::LazyLock;
 
-use tauri::menu::{AboutMetadata, Menu, MenuItem, PredefinedMenuItem, Submenu};
+use tauri::menu::{AboutMetadata, CheckMenuItem, Menu, MenuItem, MenuItemKind, PredefinedMenuItem, Submenu};
 use tauri::utils::config::BackgroundThrottlingPolicy;
 use tauri::webview::{DownloadEvent, NewWindowResponse};
-use tauri::{AppHandle, Manager, RunEvent, Url, WebviewUrl, WebviewWindowBuilder, Wry};
+use tauri::{AppHandle, DragDropEvent, Manager, RunEvent, Url, WebviewUrl, WebviewWindowBuilder, WindowEvent, Wry};
 
 const WEBSITE: &str = "https://univerter.pages.dev";
 const SOURCE: &str = "https://github.com/monroedb/univerter";
@@ -49,6 +50,8 @@ fn menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
 		true,
 		&[
 			&PredefinedMenuItem::about(app, Some("About Univerter"), Some(about))?,
+			&MenuItem::with_id(app, "check_updates", "Check for Updates…", true, None::<&str>)?,
+			&CheckMenuItem::with_id(app, "auto_updates", "Check for Updates Automatically", true, false, None::<&str>)?,
 			&sep()?,
 			&PredefinedMenuItem::services(app, None)?,
 			&sep()?,
@@ -98,6 +101,7 @@ fn menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
 			&MenuItem::with_id(app, "website", "Univerter Website", true, None::<&str>)?,
 			&MenuItem::with_id(app, "privacy", "Privacy", true, None::<&str>)?,
 			&MenuItem::with_id(app, "source", "Source Code on GitHub", true, None::<&str>)?,
+			&MenuItem::with_id(app, "licences", "Open-Source Licences", true, None::<&str>)?,
 		],
 	)?;
 	window.set_as_windows_menu_for_nsapp()?;
@@ -108,12 +112,55 @@ fn menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
 fn on_menu(app: &AppHandle, id: &str) {
 	match id {
 		"open" => opened::open_panel(app),
+		"check_updates" => {
+			tauri::async_runtime::spawn(updates::check(app.clone(), true));
+		}
+		"auto_updates" => {
+			// The checkbox has already toggled itself; store what it shows now.
+			if let Some(item) = auto_updates_item(app) {
+				let on = item.is_checked().unwrap_or(false);
+				app.state::<updates::Updates>().set_auto(app, on);
+			}
+		}
 		"website" => open_in_browser(WEBSITE),
 		"source" => open_in_browser(SOURCE),
+		"licences" => {
+			// The notices built into the app (Contents/Resources/licenses), shown by the default browser, offline.
+			if let Ok(file) = app.path().resource_dir().map(|d| d.join("licenses/rust-crates.html")) {
+				let _ = std::process::Command::new("/usr/bin/open").arg(file).spawn();
+			}
+		}
 		"privacy" => {
 			if let Some(w) = app.get_webview_window("main") {
 				let _ = w.eval("location.assign('/privacy/')");
 			}
+		}
+		_ => {}
+	}
+}
+
+fn auto_updates_item(app: &AppHandle) -> Option<CheckMenuItem<Wry>> {
+	let menu = app.menu()?;
+	menu.items().ok()?.into_iter().find_map(|item| match item {
+		MenuItemKind::Submenu(sub) => sub.get("auto_updates").and_then(|i| i.as_check_menuitem().cloned()),
+		_ => None,
+	})
+}
+
+/// Files dragged onto the window (native drag and drop, so their paths are known and "Save next to originals" works).
+/// The page's own drop overlay is driven by the events src/desktop.js replays; the files take the Dock-drop route.
+pub fn on_drag_drop(app: &AppHandle, event: &DragDropEvent) {
+	let Some(window) = app.get_webview_window("main") else { return };
+	match event {
+		DragDropEvent::Enter { paths, .. } if !paths.is_empty() => {
+			let _ = window.eval(format!("window.__univerterDesktop && window.__univerterDesktop.dragEnter({})", paths.len()));
+		}
+		DragDropEvent::Leave => {
+			let _ = window.eval("window.__univerterDesktop && window.__univerterDesktop.dragLeave()");
+		}
+		DragDropEvent::Drop { paths, .. } => {
+			let _ = window.eval("window.__univerterDesktop && window.__univerterDesktop.dragLeave()");
+			app.state::<opened::Opened>().add(app, paths.clone());
 		}
 		_ => {}
 	}
@@ -172,6 +219,7 @@ fn main() {
 			selftest::selftest_next,
 			selftest::selftest_file,
 			selftest::selftest_open,
+			selftest::selftest_drop,
 			selftest::selftest_done,
 			selftest::selftest_log,
 			selftest::selftest_finish,
@@ -180,6 +228,7 @@ fn main() {
 	};
 
 	let app = builder
+		.plugin(tauri_plugin_updater::Builder::new().build())
 		.menu(menu)
 		.on_menu_event(|app, event| on_menu(app, event.id().as_ref()))
 		.setup(|app| {
@@ -191,8 +240,6 @@ fn main() {
 				.initialization_script(include_str!("desktop.js"))
 				// The website's _headers, path by path (worker scripts get their own strict CSP).
 				.on_web_resource_request(|request, response| headers::apply(&HEADER_RULES, request.uri().path(), response))
-				// Let the page's own drop zone receive dropped files (HTML5 drag and drop), as on the website.
-				.disable_drag_drop_handler()
 				// Keep converting at full speed while the window is hidden or in the background.
 				.background_throttling(BackgroundThrottlingPolicy::Disabled)
 				.on_navigation(|url| {
@@ -213,17 +260,39 @@ fn main() {
 					_ => true,
 				});
 
+			// Self-test and spike runs never ask about updates or check for them.
+			#[allow(unused_mut)]
+			let mut updates = true;
 			#[cfg(feature = "selftest")]
 			{
 				if app.try_state::<selftest::Selftest>().is_some() {
 					window = window.initialization_script(include_str!("selftest.js"));
+					updates = false;
 				}
 				if std::env::var("UNIVERTER_SPIKE").is_ok() {
 					window = window.initialization_script(include_str!("spike.js"));
+					updates = false;
 				}
 			}
 
-			window.build()?;
+			let window = window.build()?;
+			let handle = app.handle().clone();
+			window.on_window_event(move |event| {
+				if let WindowEvent::DragDrop(drop) = event {
+					on_drag_drop(&handle, drop);
+				}
+			});
+
+			let state = updates::Updates::load(app.handle());
+			let auto = state.auto();
+			app.manage(state);
+			if let Some(item) = auto_updates_item(app.handle()) {
+				*app.state::<updates::Updates>().auto_item.lock().unwrap() = Some(item.clone());
+				let _ = item.set_checked(auto == Some(true));
+			}
+			if updates {
+				updates::start(app.handle());
+			}
 			Ok(())
 		})
 		.build(tauri::generate_context!())

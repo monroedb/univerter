@@ -2,7 +2,11 @@
 // desktop-selftest: the desktop parity check (docs/desktop-plan.md, section 9).
 //
 //   node scripts/desktop-selftest.mjs [--manifest apps/desktop/selftest/public.json] [--browsers webkit,chromium]
-//                                     [--skip-build] [--skip-app] [--skip-web]
+//                                     [--release] [--intel] [--skip-build] [--skip-app] [--skip-web]
+//
+// --release tests the universal (Apple Silicon + Intel) release build instead of the debug build; --intel runs its
+// Intel half under Rosetta (`arch -x86_64`). Both are built with the self-test harness, which release builds for
+// users never include.
 //
 // 1. Builds the website and the app bundle with its self-test harness (`cargo tauri build --debug --bundles app
 //    --features selftest`, which also runs `npm run build:desktop`). The bundle is needed for scenarios that hand files
@@ -15,7 +19,7 @@
 // 4. Compares every file by SHA-256. The reference is the website in WebKit (the same engine as the app); other
 //    browsers are listed for information (canvas-encoded images can differ between browser engines).
 // Private manifests (*.private.json) and all outputs stay in git-ignored places.
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { homedir } from 'node:os';
@@ -34,7 +38,10 @@ const scenarioList = JSON.parse(readFileSync(join(ROOT, manifest), 'utf8')).scen
 const scenarios = scenarioList.map((s) => s.name);
 const inputsOf = (name) => new Set(scenarioList.find((s) => s.name === name).files.map((f) => basename(f)));
 const APP_DIR = join(ROOT, 'apps/desktop/src-tauri');
-const env = { ...process.env, PATH: `${join(homedir(), '.cargo/bin')}:${process.env.PATH}` };
+// Build outside ~/Desktop: with iCloud "Desktop & Documents", the file provider tags new folders there with Finder
+// attributes, and codesign refuses to sign an app that carries them.
+const TARGET = process.env.CARGO_TARGET_DIR ?? join(homedir(), 'Library/Caches/univerter-desktop/target');
+const env = { ...process.env, CARGO_TARGET_DIR: TARGET, PATH: `${join(homedir(), '.cargo/bin')}:${process.env.PATH}` };
 
 function run(cmd, argv, options = {}) {
 	console.log(`\n$ ${cmd} ${argv.join(' ')}`);
@@ -47,17 +54,43 @@ function run(cmd, argv, options = {}) {
 
 if (!flag('--skip-build')) {
 	if (!flag('--skip-web')) run('npm', ['run', 'build'], { cwd: ROOT });
-	if (!flag('--skip-app')) run('cargo', ['tauri', 'build', '--debug', '--bundles', 'app', '--features', 'selftest'], { cwd: APP_DIR });
+	// Test builds don't need signed updater files (bundle.createUpdaterArtifacts), so no signing key is involved.
+	const profile = flag('--release') ? ['--target', 'universal-apple-darwin'] : ['--debug'];
+	if (!flag('--skip-app'))
+		run('cargo', ['tauri', 'build', ...profile, '--bundles', 'app', '--features', 'selftest', '--config', '{"bundle":{"createUpdaterArtifacts":false}}'], { cwd: APP_DIR });
 }
 
 if (!flag('--skip-app')) {
 	rmSync(join(out, 'app'), { recursive: true, force: true });
+	const bundle = flag('--release') ? 'universal-apple-darwin/release/bundle/macos' : 'debug/bundle/macos';
+	const exe = join(TARGET, bundle, 'Univerter.app/Contents/MacOS/univerter-desktop');
 	const started = Date.now();
-	run(join(APP_DIR, 'target/debug/bundle/macos/Univerter.app/Contents/MacOS/univerter-desktop'), [], {
+	console.log(`\n$ ${flag('--intel') ? 'arch -x86_64 ' : ''}${exe}`);
+	const child = spawn(flag('--intel') ? 'arch' : exe, flag('--intel') ? ['-x86_64', exe] : [], {
 		cwd: ROOT,
-		timeout: 3 * 3600_000,
+		stdio: ['ignore', 'pipe', 'inherit'],
 		env: { ...env, UNIVERTER_SELFTEST: join(ROOT, manifest), UNIVERTER_SELFTEST_OUT: join(out, 'app') }
 	});
+	// An app built without the harness (e.g. a release build after a failed test build) would just sit there,
+	// possibly asking the first-launch update question: stop it if it doesn't announce the self-test quickly.
+	let announced = false;
+	child.stdout.on('data', (chunk) => {
+		process.stdout.write(chunk);
+		if (String(chunk).includes('SELFTEST ')) announced = true;
+	});
+	const guard = setTimeout(() => announced || child.kill(), 60_000);
+	const limit = setTimeout(() => child.kill(), 3 * 3600_000);
+	const code = await new Promise((r) => child.on('exit', (c, sig) => r(c ?? sig)));
+	clearTimeout(guard);
+	clearTimeout(limit);
+	if (!announced) {
+		console.error('The app has no self-test harness (build it with --features selftest); stopped it.');
+		process.exit(1);
+	}
+	if (code !== 0) {
+		console.error(`app self-test failed (${code})`);
+		process.exit(1);
+	}
 	console.log(`app: ${((Date.now() - started) / 1000).toFixed(0)} s`);
 }
 

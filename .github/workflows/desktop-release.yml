@@ -1,0 +1,85 @@
+# Desktop release (docs/desktop-plan.md, section 6). Runs when a tag desktop-vX.Y.Z is pushed. It builds the
+# universal app, signs the update with the update key (repository secrets TAURI_SIGNING_PRIVATE_KEY and
+# TAURI_SIGNING_PRIVATE_KEY_PASSWORD, set by the owner), runs the checks and the parity self-test, and creates a
+# DRAFT GitHub Release. Nothing is public until the owner reviews the draft and clicks Publish.
+name: Desktop release (draft)
+
+on:
+  push:
+    tags: ['desktop-v*']
+
+permissions:
+  contents: write # only to create the draft release
+
+concurrency:
+  group: desktop-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: macos-15
+    timeout-minutes: 150
+    environment: desktop-release # the owner can add required reviewers to this environment
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 26.13.1
+      - name: Rust toolchain from rust-toolchain.toml
+        run: rustup show active-toolchain || rustup toolchain install
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/bin/cargo-tauri
+            ~/.cargo/bin/cargo-deny
+            ~/.cargo/bin/cargo-about
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+          key: cargo-${{ runner.os }}-tauri-cli-2.12.6-deny-0.22.0-about-0.9.3-${{ hashFiles('apps/desktop/src-tauri/Cargo.lock') }}
+          restore-keys: cargo-${{ runner.os }}-tauri-cli-2.12.6-deny-0.22.0-about-0.9.3-
+      - name: Pinned Tauri CLI, cargo-deny and cargo-about (their own lockfiles)
+        run: |
+          command -v cargo-tauri || cargo install tauri-cli --version 2.12.6 --locked
+          command -v cargo-deny || cargo install cargo-deny --version 0.22.0 --locked
+          command -v cargo-about || cargo install cargo-about --version 0.9.3 --locked --features cli
+      - name: The tag matches the app version
+        run: |
+          version=$(node -p "require('./apps/desktop/src-tauri/tauri.conf.json').version")
+          test "$GITHUB_REF_NAME" = "desktop-v$version" || { echo "tag $GITHUB_REF_NAME != desktop-v$version"; exit 1; }
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+      - name: Update signing key is configured
+        env:
+          KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+        run: test -n "$KEY" || { echo "Set the TAURI_SIGNING_PRIVATE_KEY secrets first (apps/desktop/README.md)"; exit 1; }
+      - run: npm ci
+      - run: node scripts/check-deps.mjs
+      - run: node scripts/check-crates.mjs
+      - working-directory: apps/desktop/src-tauri
+        run: cargo deny --config ../../../deny.toml check
+      - name: Crate licence notices are up to date
+        working-directory: apps/desktop/src-tauri
+        run: cargo about generate about.hbs -o licenses/rust-crates.html --frozen --fail && git diff --exit-code licenses/
+      - working-directory: apps/desktop/src-tauri
+        run: cargo test --locked
+      - name: Build, sign the update, collect the release files
+        env:
+          CARGO_TARGET_DIR: ${{ runner.temp }}/target
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: node scripts/desktop-release.mjs --out "$RUNNER_TEMP/release" --notes apps/desktop/release-notes.md
+      - name: Playwright WebKit
+        run: npx playwright install webkit
+      - name: Parity self-test, public fixtures
+        env:
+          CARGO_TARGET_DIR: ${{ runner.temp }}/target
+        run: node scripts/desktop-selftest.mjs --release --browsers webkit
+      - name: Draft release (not published)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" "$RUNNER_TEMP"/release/* \
+            --draft --verify-tag \
+            --title "Univerter for macOS $VERSION" \
+            --notes-file apps/desktop/release-notes.md

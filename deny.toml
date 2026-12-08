@@ -30,6 +30,7 @@ allow = [
 	"Apache-2.0",
 	"BSD-3-Clause",
 	"Zlib",
+	"ISC", # permissive (D11); the updater's TLS stack: ring, rustls-webpki, untrusted
 	"Unicode-3.0",
 	"CC0-1.0",
 	"MPL-2.0",
