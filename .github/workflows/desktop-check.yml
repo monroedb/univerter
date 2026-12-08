@@ -63,6 +63,8 @@ jobs:
       - name: Crate licence notices are up to date (licenses/rust-crates.html, bundled in the app)
         working-directory: apps/desktop/src-tauri
         run: cargo about generate about.hbs -o licenses/rust-crates.html --frozen --fail && git diff --exit-code licenses/
+      - name: Desktop UI build (the app embeds it; the Rust tests compile the app)
+        run: npm run build:desktop
       - name: Rust tests
         working-directory: apps/desktop/src-tauri
         run: cargo test --locked

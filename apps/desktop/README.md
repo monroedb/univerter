@@ -84,7 +84,7 @@ Things the self-tests can't do for a person:
 ```sh
 node scripts/check-crates.mjs                     # 14-day rule for crates (--fix pins back)
 (cd apps/desktop/src-tauri && cargo deny --config ../../../deny.toml check)   # licences, advisories, sources
-(cd apps/desktop/src-tauri && cargo test)
+npm run build:desktop && (cd apps/desktop/src-tauri && cargo test)   # the app embeds the desktop UI build
 node scripts/desktop-selftest.mjs                 # app vs website, file by file (public fixtures)
 node scripts/desktop-selftest.mjs --release       # the same with the universal release build (--intel: under Rosetta)
 node scripts/desktop-update-test.mjs              # updater end to end against a local server
