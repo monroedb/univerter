@@ -15,6 +15,8 @@
 	import { FORMATS, type AnyConverterSpec } from '@univerter/core';
 	import { Button, DropZone, Icon, OptionsForm, QueueTable, Select, Toggle, type PickedFile } from '@univerter/ui';
 	import { canSaveToFolder } from '../download/save';
+	import DesktopActions from '../desktop/DesktopActions.svelte';
+	import OpenedFiles from '../desktop/OpenedFiles.svelte';
 	import { registry } from '../registry';
 	import { defaultCores } from './batch.svelte';
 	import { batchStore } from './store.svelte';
@@ -91,6 +93,9 @@
 			title={rows.length ? 'Add more files' : dropTitle}
 			helper={dropHelper ?? 'PDFs, images, audio, video and data files. As many as you like, or a whole folder.'}
 		/>
+		{#if __UNIVERTER_DESKTOP__}
+			<OpenedFiles {onfiles} />
+		{/if}
 	</section>
 
 	{#if batch && rows.length}
@@ -124,6 +129,9 @@
 					</Button>
 					{#if canFolder}
 						<Button variant="secondary" icon={FolderDown} onclick={() => batch?.saveToFolder()}>Save to folder…</Button>
+					{/if}
+					{#if __UNIVERTER_DESKTOP__}
+						<DesktopActions {scope} />
 					{/if}
 				{/snippet}
 			</QueueTable>

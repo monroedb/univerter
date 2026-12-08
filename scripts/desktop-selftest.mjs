@@ -4,10 +4,12 @@
 //   node scripts/desktop-selftest.mjs [--manifest apps/desktop/selftest/public.json] [--browsers webkit,chromium]
 //                                     [--skip-build] [--skip-app] [--skip-web]
 //
-// 1. Builds the website and the app with its self-test harness (`cargo tauri build --debug --no-bundle --features
-//    selftest`, which also runs `npm run build:desktop`).
-// 2. Runs the app: each scenario in the manifest goes through the real UI and "Save to folder…" (native saving) into
-//    fixtures/desktop/local/<manifest>/app/<scenario>/.
+// 1. Builds the website and the app bundle with its self-test harness (`cargo tauri build --debug --bundles app
+//    --features selftest`, which also runs `npm run build:desktop`). The bundle is needed for scenarios that hand files
+//    over through macOS (`"via": "open"`, the same Apple Event as a Dock drop or Open With).
+// 2. Runs the app: each scenario in the manifest goes through the real UI and native saving ("Save to folder…", or
+//    "Save next to originals") into fixtures/desktop/local/<manifest>/app/<scenario>/. Copies of the inputs that
+//    "open" scenarios place there are left out of the comparison.
 // 3. Runs the same scenarios on the website build in Playwright (apps/web/tests/desktop-parity.prod.spec.ts), one
 //    unpacked "Download all (.zip)" per browser in fixtures/desktop/local/<manifest>/web-<browser>/<scenario>/.
 // 4. Compares every file by SHA-256. The reference is the website in WebKit (the same engine as the app); other
@@ -28,7 +30,9 @@ const manifest = relative(ROOT, resolve(opt('--manifest', 'apps/desktop/selftest
 const browsers = opt('--browsers', 'webkit,chromium').split(',');
 const project = { webkit: 'prod-webkit', chromium: 'prod-chrome', firefox: 'prod-firefox' };
 const out = join(ROOT, 'fixtures/desktop/local', basename(manifest, '.json'));
-const scenarios = JSON.parse(readFileSync(join(ROOT, manifest), 'utf8')).scenarios.map((s) => s.name);
+const scenarioList = JSON.parse(readFileSync(join(ROOT, manifest), 'utf8')).scenarios;
+const scenarios = scenarioList.map((s) => s.name);
+const inputsOf = (name) => new Set(scenarioList.find((s) => s.name === name).files.map((f) => basename(f)));
 const APP_DIR = join(ROOT, 'apps/desktop/src-tauri');
 const env = { ...process.env, PATH: `${join(homedir(), '.cargo/bin')}:${process.env.PATH}` };
 
@@ -43,13 +47,13 @@ function run(cmd, argv, options = {}) {
 
 if (!flag('--skip-build')) {
 	if (!flag('--skip-web')) run('npm', ['run', 'build'], { cwd: ROOT });
-	if (!flag('--skip-app')) run('cargo', ['tauri', 'build', '--debug', '--no-bundle', '--features', 'selftest'], { cwd: APP_DIR });
+	if (!flag('--skip-app')) run('cargo', ['tauri', 'build', '--debug', '--bundles', 'app', '--features', 'selftest'], { cwd: APP_DIR });
 }
 
 if (!flag('--skip-app')) {
 	rmSync(join(out, 'app'), { recursive: true, force: true });
 	const started = Date.now();
-	run(join(APP_DIR, 'target/debug/univerter-desktop'), [], {
+	run(join(APP_DIR, 'target/debug/bundle/macos/Univerter.app/Contents/MacOS/univerter-desktop'), [], {
 		cwd: ROOT,
 		timeout: 3 * 3600_000,
 		env: { ...env, UNIVERTER_SELFTEST: join(ROOT, manifest), UNIVERTER_SELFTEST_OUT: join(out, 'app') }
@@ -67,13 +71,13 @@ if (!flag('--skip-web')) {
 }
 
 // ---- compare ----------------------------------------------------------------------------------------------------
-function hashes(dir) {
+function hashes(dir, skip = new Set()) {
 	const map = new Map();
 	const walk = (d) => {
 		for (const name of readdirSync(d).sort()) {
 			const p = join(d, name);
 			if (statSync(p).isDirectory()) walk(p);
-			else map.set(relative(dir, p), createHash('sha256').update(readFileSync(p)).digest('hex'));
+			else if (!skip.has(relative(dir, p))) map.set(relative(dir, p), createHash('sha256').update(readFileSync(p)).digest('hex'));
 		}
 	};
 	if (existsSync(dir)) walk(dir);
@@ -87,7 +91,7 @@ console.log(`| Scenario | Files (app) | ${browsers.map((b) => `Identical to ${b}
 console.log(`|---|---|${browsers.map(() => '---').join('|')}|`);
 const details = [];
 for (const s of scenarios) {
-	const app = hashes(join(out, 'app', s));
+	const app = hashes(join(out, 'app', s), inputsOf(s));
 	const cells = browsers.map((b) => {
 		const web = hashes(join(out, `web-${b}`, s));
 		if (!web.size) {

@@ -18,9 +18,11 @@ The website's UI and engines in a native macOS window (Tauri 2). Plan, decisions
 
 ```sh
 cd apps/desktop/src-tauri
-cargo tauri build --debug --no-bundle     # runs `npm run build:desktop`, then builds the app
-./target/debug/univerter-desktop
+cargo tauri build --debug --bundles app   # runs `npm run build:desktop`, then builds Univerter.app
+open target/debug/bundle/macos/Univerter.app
 ```
+
+The bundled `.app` is what macOS knows for Dock drops and "Open With" (its Info.plist declares the file types).
 
 `npm run build:desktop` (repo root) builds the UI into `apps/web/build-desktop/`, which is built into the app.
 
@@ -35,12 +37,18 @@ node scripts/desktop-selftest.mjs --manifest apps/desktop/selftest/lectures.priv
 ```
 
 The self-test builds the app with `--features selftest` (never in release builds). It drives the real UI with the
-scenarios in a manifest, saves results through the native "Save to folder…", runs the same scenarios on the website in
-Playwright, and compares every output by SHA-256.
+scenarios in a manifest, saves results through the native "Save to folder…" or "Save next to originals", runs the same
+scenarios on the website in Playwright, and compares every output by SHA-256. Scenarios with `"via": "open"` hand
+their files to the app through macOS (`open -a Univerter.app …`, the same Apple Event as a Dock drop or Open With).
 
 ## Layout
 
-- `src/main.rs`: window, navigation lock (outside links open in the browser), downloads, background throttling off.
+- `src/main.rs`: window, app menu (File → Open… ⌘O, Help links), files handed over by macOS, navigation lock (outside
+  links open in the browser), downloads, background throttling off.
+- `src/headers.rs`: applies the website's `apps/web/static/_headers` to every response (worker scripts get their
+  strict CSP, as on the website).
+- `src/opened.rs`: files and folders from the Dock icon, "Open With" and ⌘O, waiting until the page takes them, and the
+  original's folder for "Save next to originals".
 - `src/files.rs`: native folder and save panels and file writing behind the page's `showDirectoryPicker` /
   `showSaveFilePicker` stand-ins (`src/desktop.js`).
 - `src/selftest.rs`, `src/selftest.js`: the parity harness. `src/spike.js`: the phase 0 WKWebView check

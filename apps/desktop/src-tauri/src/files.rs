@@ -36,6 +36,18 @@ impl Files {
 	fn id(&self) -> u32 {
 		self.next.fetch_add(1, Ordering::Relaxed) + 1
 	}
+
+	/// Allow writing inside `path` (a folder the user picked, or the folder of a file they opened). One id per folder.
+	pub fn add_root(&self, path: PathBuf) -> Picked {
+		let mut roots = self.roots.lock().unwrap();
+		let name = name_of(&path);
+		if let Some((&id, _)) = roots.iter().find(|(_, p)| **p == path) {
+			return Picked { id, name };
+		}
+		let id = self.id();
+		roots.insert(id, path);
+		Picked { id, name }
+	}
 }
 
 #[derive(Serialize)]
@@ -85,10 +97,7 @@ pub fn pick_folder(files: State<'_, Files>) -> Option<Picked> {
 			PathBuf::from(panel.URL()?.path()?.to_string())
 		}
 	};
-	let id = files.id();
-	let name = name_of(&path);
-	files.roots.lock().unwrap().insert(id, path);
-	Some(Picked { id, name })
+	Some(files.add_root(path))
 }
 
 /// Save panel for one file (e.g. "Download all (.zip)"). The panel itself asks before replacing an existing file.

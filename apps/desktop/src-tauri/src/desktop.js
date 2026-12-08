@@ -2,7 +2,6 @@
 // Not part of the website build. (docs/desktop-plan.md, sections 4 and 5.3)
 (() => {
 	if (window.top !== window || window.__univerterDesktop) return;
-	window.__univerterDesktop = true;
 	const invoke = (cmd, args, options) => window.__TAURI_INTERNALS__.invoke(cmd, args, options);
 
 	// WebKit hides the SharedArrayBuffer global in WKWebView even though the app is cross-origin isolated and shared
@@ -104,6 +103,67 @@
 			return new NativeFile(name, () => invoke('file_create', { rootId: this.rootId, path }));
 		}
 	}
+
+	// Files handed over by macOS (Dock, Open With, File → Open…): src/opened.rs keeps them until a batch panel is on
+	// the page (it calls attach() when it mounts), then they go through the same add() as a drop. The page only gets
+	// a number per file; `sources` remembers it for "Save next to originals".
+	const TYPES = {
+		pdf: 'application/pdf', pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+		docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+		xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', html: 'text/html', htm: 'text/html',
+		md: 'text/markdown', txt: 'text/plain', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp',
+		avif: 'image/avif', heic: 'image/heic', heif: 'image/heif', gif: 'image/gif', bmp: 'image/bmp', svg: 'image/svg+xml',
+		mp3: 'audio/mpeg', wav: 'audio/wav', ogg: 'audio/ogg', flac: 'audio/flac', m4a: 'audio/x-m4a', mp4: 'video/mp4',
+		mov: 'video/quicktime', webm: 'video/webm', csv: 'text/csv', json: 'application/json', xml: 'application/xml',
+		yaml: 'application/yaml', yml: 'application/yaml', zip: 'application/zip'
+	};
+	const sources = new WeakMap();
+	let addFiles = null;
+	let pulling = Promise.resolve();
+	let fallback = null;
+
+	function pullOpened() {
+		pulling = pulling.then(async () => {
+			if (!addFiles) {
+				// No batch panel on this page (e.g. Privacy): go to the home page, which has one; files keep waiting.
+				clearTimeout(fallback);
+				fallback = setTimeout(() => addFiles || location.assign('/'), 1500);
+				return;
+			}
+			const list = await invoke('take_opened_files');
+			if (!list.length) return;
+			const picked = [];
+			for (const f of list) {
+				const bytes = await invoke('read_opened_file', { token: f.token });
+				const ext = f.name.includes('.') ? f.name.split('.').pop().toLowerCase() : '';
+				const file = new File([bytes], f.name, { type: TYPES[ext] ?? '', lastModified: f.last_modified });
+				sources.set(file, f.token);
+				picked.push({ file, relativePath: f.relative_path });
+			}
+			addFiles(picked);
+		}).catch((e) => console.error('Univerter: opening files failed', e));
+	}
+
+	window.__univerterDesktop = {
+		pullOpened,
+		/** A batch panel mounted: opened files go to `add`. Returns the detach function. */
+		attach(add) {
+			addFiles = add;
+			pullOpened();
+			return () => {
+				if (addFiles === add) addFiles = null;
+			};
+		},
+		/** True for files that came from a known place on disk (Dock, Open With, ⌘O). */
+		hasSource: (file) => sources.has(file),
+		/** The original's folder, writable through the same stand-in as "Save to folder…". */
+		async sourceFolder(file) {
+			const token = sources.get(file);
+			if (token === undefined) throw fail('NotFoundError', 'This file has no original on disk.');
+			const picked = await invoke('source_folder', { token });
+			return new NativeFolder(picked.id, '', picked.name);
+		}
+	};
 
 	window.showDirectoryPicker = async () => {
 		const picked = await invoke('pick_folder');

@@ -1,6 +1,6 @@
 // Phase 0 spike (docs/desktop-plan.md, section 4): runs once in the main window after the page loads and reports what
 // the web platform offers inside WKWebView. Only injected when UNIVERTER_SPIKE=1. The URL-worker probe needs
-// src/spike-worker.js copied to <frontendDist>/__spike-worker.js before the build (assets are embedded at compile time).
+// src/spike-worker.js copied to <frontendDist>/_app/__spike-worker.js before the build (assets are embedded at compile time).
 // Result on 2026-12-07 (macOS 27.2.1): docs/desktop-plan.md, "Phase 0 results".
 (function () {
 	if (window.top !== window || window.__univerterSpike) return;
@@ -26,6 +26,7 @@
 			page: await head('/'),
 			convertPage: await head('/convert/pdf-to-markdown/'),
 			mjs: await head('/engines/pdfjs/pdf.worker.min.mjs'),
+			workerScript: await head('/_app/__spike-worker.js'),
 			wasm: await head('/engines/pdfjs/wasm/openjpeg.wasm'),
 			traineddata: await head('/engines/tesseract/lang/eng.traineddata.gz'),
 			missing: await head('/no-such-file.js')
@@ -60,7 +61,7 @@
 		// A module worker from a real same-origin URL (like the engines' workers), and passing shared memory to it.
 		r.urlWorker = await Promise.race([
 			new Promise((res) => {
-				const w = new Worker('/__spike-worker.js', { type: 'module' });
+				const w = new Worker('/_app/__spike-worker.js', { type: 'module' });
 				let buf = null;
 				try { buf = new WebAssembly.Memory({ initial: 1, maximum: 1, shared: true }).buffer; } catch {}
 				w.onmessage = (e) => res({ ...e.data, pageSawWrite: buf ? new Int32Array(buf)[0] === 42 : 'no shared buffer' });

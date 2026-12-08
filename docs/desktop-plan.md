@@ -424,9 +424,7 @@ AGPL or LGPL.
 - The desktop build restores the `SharedArrayBuffer` global from a shared memory's buffer, in the page
   (`src/desktop.js`) and in the engine worker (`engine.worker.ts`, compiled out of the website build). This lets the
   AVIF encoder use threads as on the website.
-- Worker-script CSP (`_headers` on the website) is the open gap. Plan B in section 3 (our own protocol replaying
-  `_headers`) is scheduled for phase 2. Today the app loads only its own built-in files and allows no network
-  (`connect-src 'self' ipc: http://ipc.localhost`).
+- Worker-script CSP (`_headers` on the website) was the open gap; phase 2 closed it (below).
 
 ### Phase 1 results (prototype)
 
@@ -466,6 +464,66 @@ The same scenarios run on the website build in Playwright, and every file is com
 All outputs were saved to a folder by the app's native "Save to folder…". The private manifest
 (`apps/desktop/selftest/lectures.private.json`) and all outputs (`fixtures/desktop/local/`) are git-ignored.
 
-**Not done yet (phase 2 onward):** worker-script CSP (plan B), native drop with file paths, Dock drop and Open With,
-app menu, icons from a 1024 px source, the `.dmg`, the universal release build, the updater and its first-launch
-question, and crate licence notices in the app.
+### Phase 2 results (native file handling)
+
+**Worker-script CSP (gap closed):** `src/headers.rs` applies the website's own `apps/web/static/_headers` to every
+response through Tauri's per-request hook (`on_web_resource_request`). So the app needs no custom protocol, keeps
+the `tauri://localhost` origin, and shares one header file with the website. Cache-Control is left out, because the
+app's files only change with an app update. Checked in WKWebView: the strict policy arrives on worker scripts,
+`.mjs`, `.wasm` and traineddata, and a probe worker under `/_app/` can't `eval` or reach the network. Unit tests cover
+the rule matching.
+
+**Dock drop, Open With, File → Open… (⌘O):**
+- The bundle declares the input types (`bundle.fileAssociations`: PDF, PowerPoint, Word, HTML, Markdown, text,
+  images, audio, video, data) with rank *Alternate*. So Univerter appears under Open With without becoming anyone's
+  default app. Folders use rank *None* (accepted on the Dock icon, never offered as an opener). Checked with Launch
+  Services on a registered copy: Univerter was offered for PDF, PPTX, images and MP3; Preview and PowerPoint stayed the
+  defaults. The debug copy was unregistered afterwards.
+- Files arrive as macOS "open documents" events (`RunEvent::Opened`) or from the ⌘O panel. `src/opened.rs` keeps them
+  until a batch panel is on the page, so files sent during start-up aren't lost. Dropped folders are opened
+  recursively with their structure, as on the website.
+- The page gets a number per file, never a path.
+
+**Save next to originals:** for files that came from a known place on disk, a "Save next to originals" button writes
+results beside each original. It uses the website's `FolderSaver`, so it never overwrites anything, and collisions
+become "name (1).ext". Rust allows writing only into the folder of a file the user handed over.
+
+**App menu:**
+- Univerter: About, Services, Hide, Quit.
+- File: Open… ⌘O, Close Window.
+- Edit: the standard text commands.
+- View: Full Screen.
+- Window: Minimize, Zoom.
+- Help: Univerter Website and Source Code (open in the browser), and Privacy (in the app).
+
+**Website build:** the desktop-only UI lives in `apps/web/src/lib/desktop/` and is rendered only under
+`{#if __UNIVERTER_DESKTOP__}`. Compared with the build before phase 2, the website differs only in the batch panel's
+chunk: two empty `{#if}` placeholders, plus the version stamp and the renamed chunks that follow from them. No desktop
+code ships on the website (no desktop strings anywhere in the build).
+
+**Parity:** the self-test gained scenarios that hand files to the running app through macOS
+(`open -a Univerter.app …`, the same Apple Event as a Dock drop or Open With) and save next to the originals. It now
+also fails when a scenario starts but never finishes. During phase 2 a page reload mid-scenario went unnoticed by the
+app's harness and was caught only by the file comparison.
+
+| Scenario | Files | Same as website in WebKit | Same as website in Chrome |
+|---|---|---|---|
+| Public PDFs / with every OCR offer (6) | 30 / 30 | ✅ 30/30 · 30/30 | ✅ 30/30 · 30/30 |
+| Public decks / with every OCR offer (1) | 11 / 11 | ✅ 11/11 · 11/11 | ✅ 11/11 · 11/11 |
+| Public PDFs and decks opened through macOS, saved next to the originals | 30 + 11 | ✅ 41/41 | ✅ 41/41 |
+| 9 private lecture PDFs / with every OCR offer (5) | 9 / 9 | ✅ 9/9 · 9/9 | ✅ 9/9 · 9/9 |
+| 9 private lecture decks / with every OCR offer (2) | 9 / 9 | ✅ 9/9 · 9/9 | ✅ 9/9 · 9/9 |
+| Lecture PDFs and decks opened through macOS, saved next to the originals | 9 + 9 | ✅ 18/18 | ✅ 18/18 |
+
+Other checks: `npm run check` passes. Unit tests pass (674). The browser suite's preview project passes (14). The
+Rust tests pass (4). `check-deps`, `check-crates` and `cargo deny` are clean.
+
+**Timing note:** app-side self-test times varied between 24 s and 82 s for the same lecture run and the same build.
+An A/B run with the header hook switched off showed no difference (64 s and 64 s off, 63 s and 28 s on). The
+variation came from two macOS background services, `mediaanalysisd` (Photos) and `fileproviderd` (iCloud Drive), using
+about two cores during the runs.
+
+**Not done yet (phase 3 onward):** final bundle ID, icons from a 1024 px source, the `.dmg`, the universal release
+build, the updater and its first-launch question, and crate licence notices in the app. Window drops still use HTML5
+drag and drop, which gives no paths, so "Save next to originals" doesn't apply to them. Opened files are read into
+memory whole, so very large videos are limited by memory, as on the website.

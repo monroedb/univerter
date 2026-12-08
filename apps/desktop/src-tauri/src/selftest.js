@@ -28,16 +28,19 @@
 		const step = await invoke('selftest_next');
 		if (!step) return finish(true, 'all scenarios done');
 		const started = Date.now();
-		const files = [];
-		for (const f of step.files) {
-			const bytes = await invoke('selftest_file', { index: f.index });
-			files.push(new File([bytes], f.name, { type: TYPES[f.name.split('.').pop().toLowerCase()] ?? '' }));
+		const files = step.files.map((f) => ({ name: f.name }));
+		if (step.via === 'open') {
+			await invoke('selftest_open'); // macOS sends the files back to this app, like a Dock drop
+		} else {
+			const dt = new DataTransfer();
+			for (const f of step.files) {
+				const bytes = await invoke('selftest_file', { index: f.index });
+				dt.items.add(new File([bytes], f.name, { type: TYPES[f.name.split('.').pop().toLowerCase()] ?? '' }));
+			}
+			const input = document.querySelector('input[type="file"][multiple]');
+			input.files = dt.files;
+			input.dispatchEvent(new Event('change', { bubbles: true }));
 		}
-		const input = document.querySelector('input[type="file"][multiple]');
-		const dt = new DataTransfer();
-		for (const f of files) dt.items.add(f);
-		input.files = dt.files;
-		input.dispatchEvent(new Event('change', { bubbles: true }));
 		await until(`${files.length} rows`, () => rows().length === files.length, 30_000);
 		await until('probing to finish', () => !rows().some((r) => r.dataset.status === 'probing'), 60_000);
 		await until('"Convert all"', () => button('Convert all'), 10_000).then((b) => b.click());
@@ -56,9 +59,15 @@
 		if (Array.isArray(step.ocr) && step.ocr.length && ocrRuns < step.ocr.length) throw new Error(`expected OCR offers on ${step.ocr.join(', ')}, accepted ${ocrRuns}`);
 		const failed = rows().filter((r) => r.dataset.status !== 'done');
 		if (failed.length) throw new Error(`not converted: ${failed.map((r) => r.innerText.replace(/\s+/g, ' ').slice(0, 200)).join(' | ')}`);
-		await until('"Save to folder…"', () => button('Save to folder…'), 10_000).then((b) => b.click());
-		await until('the files to be saved', () => /Saved \d+ files? to/.test(document.body.innerText), 5 * 60_000);
-		await log(`${step.name}: ${files.length} files, ${ocrRuns} OCR re-run(s), converted and saved to a folder in ${((Date.now() - started) / 1000).toFixed(1)} s`);
+		if (step.save === 'originals') {
+			await until('"Save next to originals"', () => button('Save next to originals'), 10_000).then((b) => b.click());
+			await until('the files to be saved', () => /Saved \d+ files? next to the originals/.test(document.body.innerText), 5 * 60_000);
+		} else {
+			await until('"Save to folder…"', () => button('Save to folder…'), 10_000).then((b) => b.click());
+			await until('the files to be saved', () => /Saved \d+ files? to/.test(document.body.innerText), 5 * 60_000);
+		}
+		await log(`${step.name}: ${files.length} files via ${step.via}, ${ocrRuns} OCR re-run(s), converted and saved (${step.save}) in ${((Date.now() - started) / 1000).toFixed(1)} s`);
+		await invoke('selftest_done');
 		location.assign('/'); // fresh page and queue for the next scenario
 	}
 	window.addEventListener('load', () => run().catch((e) => finish(false, e?.stack || e)));
