@@ -54,15 +54,17 @@ local pre-push hook refuses pushes that contain it.
 - **Backups (owner):** keep the key file *and* its password in a password manager (as a secure note with the file
   attached), plus one offline copy (an encrypted USB drive, for example). If both are lost, installed apps can't be
   updated any more and every user has to download the app again by hand.
-- **Release workflow:** the owner adds two repository secrets (Settings → Secrets and variables → Actions):
-  `TAURI_SIGNING_PRIVATE_KEY` (the contents of the key file) and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`. For example:
+- **Release workflow:** the owner adds two secrets to the `desktop-release` environment (Settings → Environments →
+  desktop-release): `TAURI_SIGNING_PRIVATE_KEY` (the contents of the key file) and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`.
+  For example:
 
   ```sh
-  gh secret set TAURI_SIGNING_PRIVATE_KEY < ~/.tauri/univerter-updater.key
-  security find-generic-password -s "Univerter updater signing key" -w | gh secret set TAURI_SIGNING_PRIVATE_KEY_PASSWORD
+  gh secret set TAURI_SIGNING_PRIVATE_KEY --env desktop-release < ~/.tauri/univerter-updater.key
+  security find-generic-password -s "Univerter updater signing key" -w | gh secret set TAURI_SIGNING_PRIVATE_KEY_PASSWORD --env desktop-release
   ```
 
-  The workflow runs in the `desktop-release` environment, so required reviewers can be added there.
+  The environment only accepts runs for `desktop-v*` tags and needs the owner (`monroedb`) to approve each run, so the
+  key is never available to any other workflow, branch or pull request.
 
 ### Manual checks before publishing a release
 

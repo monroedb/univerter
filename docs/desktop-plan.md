@@ -603,21 +603,17 @@ OCR offer, opened through macOS, and dropped on the window, each saved to a fold
 | Universal release | ✅ 123/123 / ✅ 123/123 | ✅ 72/72 / ✅ 72/72 |
 | Universal release, Intel half under Rosetta | ✅ 123/123 / ✅ 123/123 | ✅ 72/72 / ✅ 72/72 |
 
-**Open problem found by the GitHub check (macOS 15):**
+**Found by the GitHub check (macOS 15), fixed on main (D26):**
 - On the `macos-15` runner (macOS 15.8.2), the app turned **every PDF into an empty Markdown file**, with no error.
   Decks converted correctly. On that runner Safari.app is 27.2, but the system WebKit framework apps get is
   621.3.11, about Safari 18.6.
 - Cause: pdf.js 6.5 (modern build) calls `Map.prototype.getOrInsertComputed` and `Math.sumPrecise` directly. They are
-  recent JavaScript built-ins this WebKit lacks. With `stopAtErrors: false`, pdf.js skips the failing content instead
-  of failing, so each page comes back with no text.
-- The website runs the same pdf.js. Visitors whose browser lacks these built-ins (older Safari, e.g. iOS or macOS
-  without the newest Safari) very likely get the same empty result. This still needs to be confirmed in such a
-  browser.
-- Possible fixes, owner decision pending:
-  - load pdf.js's own *legacy* build, which includes polyfills, only where those built-ins are missing (modern browsers
-    keep today's build, so their output can't change);
-  - or raise the app's minimum macOS. That leaves the website as it is.
-- The release workflow can't make a draft while this fails, because its parity step runs on the same runner.
+  recent JavaScript built-ins this WebKit lacks. Every page failed, and the engine skipped failed pages, so the result
+  was empty. The website ran the same code, so older Safari visitors got the same empty files.
+- Fix (owner's decision): pdf.js's *legacy* build everywhere, same 6.5.438, website and app alike, plus a guard that
+  shows an error instead of saving an empty file (`docs/DECISIONS.md` D26). Modern browsers were checked unchanged:
+  465/465 outputs byte-identical in Chrome, Firefox and WebKit, timings within ±3.6%.
+- The fix went to main (and the website) first, then main was merged into this branch.
 
 **Incidents during phase 3 (fixed):**
 - **iCloud copies again.** iCloud's file provider still manages the project folder despite its `.nosync` suffix, and it
