@@ -625,8 +625,20 @@ OCR offer, opened through macOS, and dropped on the window, each saved to a fold
   check to GitHub. That settings file was removed, so the real first launch asks again. The runner now stops any app
   that doesn't announce the self-test within 60 seconds.
 
+**Before 0.1.0 (2026-12-08):**
+- **Icon:** design "A · Mint" (owner's choice): a full-bleed teal rounded square on Apple's grid (824 px body on a 1024 px
+  canvas) with the website's ink "U". The old icon had transparent edges, so macOS 26+ showed it inside a grey bezel,
+  and its 1024 px image had a cut-off second copy of the tile: Chrome tiles stale content into a screenshot when one page
+  is resized between shots (the website's PWA icons had the same defect). Now every vector is rasterised by macOS's own
+  SVG renderer (smooth, analytic antialiasing), sizes from 64 px up are area-filtered from the 1024 px master, and 16 and
+  32 px use a hand-fitted drawing on whole pixels. The website's favicon and PWA icons use the same design.
+- **.dmg window:** a Retina background (the icon, the wordmark, file-type chips, a curved arrow, "Drag to install") and
+  icon positions in `tauri.conf.json`; `scripts/check-dmg.mjs` checks a built `.dmg` (both workflows run it).
+- **Website:** a GitHub button and a "Mac app" link in the header, a /download/ page ("Coming soon" until the first
+  release is public), Buy Me a Coffee links in the footer and on /download/. **App:** "Buy Me a Coffee…" in the Univerter
+  menu and an About panel with clickable links. `.github/FUNDING.yml` shows a Sponsor button on the repository.
+
 **Not done yet:**
 - The GitHub secrets for the signing key, and a first draft release; both wait for the owner.
 - A run of the release workflow; it needs those secrets.
-- Icons from a 1024 px source.
 - Opened files are read into memory whole.

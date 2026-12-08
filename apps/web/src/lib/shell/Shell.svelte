@@ -9,11 +9,14 @@
 	import { page } from '$app/state';
 	import { dev } from '$app/env';
 	import House from '@lucide/svelte/icons/house';
+	import Coffee from '@lucide/svelte/icons/coffee';
+	import Laptop from '@lucide/svelte/icons/laptop';
 	import { CATEGORIES, type Category } from '@univerter/core';
-	import { AppShell, DropOverlay, Sidebar, Toaster, TopBar, type NavItem, type PickedFile } from '@univerter/ui';
+	import { AppShell, DropOverlay, Icon, Sidebar, Toaster, TopBar, type NavItem, type PickedFile } from '@univerter/ui';
 	import { CATEGORY_ICONS, categoryHref, routesIn, toolHref } from '../catalog';
 	import { registry } from '../registry';
-	import { REPO_URL } from '../site';
+	import { DONATE_URL, REPO_URL } from '../site';
+	import GitHubMark from '../brand/GitHubMark.svelte';
 	import { batchStore } from '../batch/store.svelte';
 	import Logo from './Logo.svelte';
 
@@ -107,6 +110,14 @@
 			{#snippet logo()}
 				<a class="brand brand-top" href="/" aria-label="Univerter home"><Logo size={28} /><span>Univerter</span></a>
 			{/snippet}
+			{#snippet actions()}
+				{#if !__UNIVERTER_DESKTOP__}
+					<a class="top-link" href="/download/" aria-current={page.url.pathname.startsWith('/download') ? 'page' : undefined}>
+						<Icon icon={Laptop} size={18} /><span>Mac app</span>
+					</a>
+				{/if}
+				<a class="top-icon" href={REPO_URL} rel="noopener noreferrer" aria-label="Univerter on GitHub" data-tip="Univerter on GitHub"><GitHubMark size={20} /></a>
+			{/snippet}
 		</TopBar>
 	{/snippet}
 
@@ -117,7 +128,9 @@
 			<p>Univerter converts files on your device. Nothing is uploaded, and it works offline once loaded.</p>
 			<nav aria-label="Footer">
 				<a href="/privacy/">Privacy</a>
+				{#if !__UNIVERTER_DESKTOP__}<a href="/download/">Mac app</a>{/if}
 				<a href={REPO_URL} rel="noopener noreferrer">Open source</a>
+				<a class="coffee" href={DONATE_URL} rel="noopener noreferrer"><Icon icon={Coffee} size={16} />Buy me a coffee</a>
 				{#each CATEGORIES as c (c.id)}<a href={categoryHref(c.id)}>{c.label}</a>{/each}
 			</nav>
 		</div>
@@ -160,6 +173,60 @@
 		color: var(--color-ink);
 		background: var(--color-surface);
 	}
+	.top-link,
+	.top-icon {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: var(--space-2);
+		height: 40px;
+		border-radius: var(--radius);
+		color: var(--color-ink);
+		font-size: var(--text-sm);
+		font-weight: var(--weight-semibold);
+		text-decoration: none;
+	}
+	.top-link {
+		padding: 0 var(--space-3);
+	}
+	.top-icon {
+		position: relative;
+		width: 40px;
+	}
+	/* Tooltip for the icon-only link: on hover and on keyboard focus (a native title never shows on focus). The link's
+	   accessible name is its aria-label (which takes precedence over generated content); the tooltip repeats it visually. */
+	.top-icon[data-tip]::after {
+		content: attr(data-tip);
+		position: absolute;
+		top: calc(100% + 8px);
+		left: 50%;
+		transform: translateX(-50%);
+		z-index: var(--z-sticky);
+		padding: var(--space-1) var(--space-2);
+		border-radius: var(--radius-sm);
+		background: var(--color-ink);
+		color: var(--color-bg);
+		font-size: var(--text-xs);
+		font-weight: var(--weight-semibold);
+		white-space: nowrap;
+		pointer-events: none;
+		opacity: 0;
+		transition: opacity var(--dur-fast) var(--ease);
+	}
+	.top-icon[data-tip]:hover::after,
+	.top-icon[data-tip]:focus-visible::after {
+		opacity: 1;
+	}
+	.top-link:hover,
+	.top-icon:hover,
+	.top-link[aria-current] {
+		background: var(--color-bg-2);
+	}
+	.footer .coffee {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-1);
+	}
 	.footer {
 		display: flex;
 		flex-wrap: wrap;
@@ -188,6 +255,18 @@
 	@media (max-width: 47.99rem) {
 		.brand-top {
 			display: inline-flex;
+		}
+		.top-link {
+			width: 40px;
+			padding: 0;
+		}
+		.top-link span {
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			overflow: hidden;
+			clip-path: inset(50%);
+			white-space: nowrap;
 		}
 		.brand-top span {
 			font-size: var(--text-lg);

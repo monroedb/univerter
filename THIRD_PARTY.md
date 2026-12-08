@@ -47,6 +47,7 @@ svelte-check, Vitest, Playwright) are not shipped and are listed separately.
 | @mediabunny/mp3-encoder (LAME 3.100) | 1.66.5 | MPL-2.0 wrapper; **LAME: LGPL-2.0-or-later** | MP3 encoding | Unmodified LAME WASM in its own lazily loaded chunk/worker; licence texts and rebuild steps at `/engines/av/licenses/lame/`. MP3 encoding uses the [LAME MP3 Encoder](https://lame.sourceforge.io/). |
 | @mediabunny/aac-encoder (FFmpeg AAC) | 1.66.5 | MPL-2.0 wrapper; **FFmpeg: LGPL-2.1-or-later** (built without GPL/nonfree parts) | AAC encoding where the browser has none (Firefox) | Unmodified, separate lazily loaded chunk; licence texts at `/engines/av/licenses/ffmpeg/` |
 | @mediabunny/flac-encoder (libFLAC) | 1.66.5 | MPL-2.0 wrapper; libFLAC BSD-3-Clause (Xiph) | FLAC encoding | Separate lazily loaded chunk; licence at `/engines/av/licenses/libflac/` |
+| GitHub mark (Primer Octicons `mark-github-16`) | upstream file, copied 2026-12-08 | MIT (© GitHub Inc.); the mark is GitHub's trademark | The header's "Univerter on GitHub" button and the /download page's GitHub button | `apps/web/src/lib/brand/github-mark.svg`, unmodified and inlined (no request); used only to link to GitHub |
 
 Check a new dependency's licence before adding its row. `node apps/web/scripts/licences.mjs` lists every package whose code is in the build (from
 sourcemaps of a throwaway build, plus `/engines/**` assets) and fails when one has no row here. Packages that ship

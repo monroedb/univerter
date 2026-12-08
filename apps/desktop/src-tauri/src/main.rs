@@ -4,6 +4,7 @@
 // handed over by macOS (Dock, Open With, ⌘O, drops on the window), updates and the app menu.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod about;
 mod files;
 mod headers;
 mod opened;
@@ -13,13 +14,15 @@ mod updates;
 
 use std::sync::LazyLock;
 
-use tauri::menu::{AboutMetadata, CheckMenuItem, Menu, MenuItem, MenuItemKind, PredefinedMenuItem, Submenu};
+use tauri::menu::{CheckMenuItem, Menu, MenuItem, MenuItemKind, PredefinedMenuItem, Submenu};
 use tauri::utils::config::BackgroundThrottlingPolicy;
 use tauri::webview::{DownloadEvent, NewWindowResponse};
 use tauri::{AppHandle, DragDropEvent, Manager, RunEvent, Url, WebviewUrl, WebviewWindowBuilder, WindowEvent, Wry};
 
 const WEBSITE: &str = "https://univerter.app";
 const SOURCE: &str = "https://github.com/monroedb/univerter";
+/// Buy Me a Coffee: DONATE_URL from the website's site.ts, read by build.rs.
+const DONATE: &str = env!("UNIVERTER_DONATE_URL");
 
 static HEADER_RULES: LazyLock<Vec<headers::Rule>> = LazyLock::new(headers::website_rules);
 
@@ -36,22 +39,16 @@ fn open_in_browser(url: &str) {
 
 fn menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
 	let sep = || PredefinedMenuItem::separator(app);
-	let about = AboutMetadata {
-		name: Some("Univerter".into()),
-		version: Some(app.package_info().version.to_string()),
-		copyright: Some("© 2026 monroedb. MIT licence.".into()),
-		comments: Some("Free, private file conversion. Your files never leave your Mac.".into()),
-		website: Some(WEBSITE.into()),
-		..Default::default()
-	};
 	let app_menu = Submenu::with_items(
 		app,
 		"Univerter",
 		true,
 		&[
-			&PredefinedMenuItem::about(app, Some("About Univerter"), Some(about))?,
+			&MenuItem::with_id(app, "about", "About Univerter", true, None::<&str>)?,
 			&MenuItem::with_id(app, "check_updates", "Check for Updates…", true, None::<&str>)?,
 			&CheckMenuItem::with_id(app, "auto_updates", "Check for Updates Automatically", true, false, None::<&str>)?,
+			&sep()?,
+			&MenuItem::with_id(app, "donate", "Buy Me a Coffee…", true, None::<&str>)?,
 			&sep()?,
 			&PredefinedMenuItem::services(app, None)?,
 			&sep()?,
@@ -122,6 +119,11 @@ fn on_menu(app: &AppHandle, id: &str) {
 				app.state::<updates::Updates>().set_auto(app, on);
 			}
 		}
+		"about" => about::show(
+			"Free, private file conversion.\nYour files never leave your Mac.",
+			&[("univerter.app", WEBSITE), ("Source code", SOURCE), ("Buy Me a Coffee", DONATE)],
+		),
+		"donate" => open_in_browser(DONATE),
 		"website" => open_in_browser(WEBSITE),
 		"source" => open_in_browser(SOURCE),
 		"licences" => {

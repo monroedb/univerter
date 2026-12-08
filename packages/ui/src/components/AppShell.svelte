@@ -36,6 +36,11 @@
 	.has-sb {
 		display: grid;
 		grid-template-columns: var(--layout-sidebar) minmax(0, 1fr);
+		/* The sidebar is sticky and one screen tall; its column is painted to the page's full height too (same colour
+		   and right border as Sidebar's .sb), so long pages, full-page captures and print never show a gap below it. */
+		background:
+			linear-gradient(to right, transparent calc(var(--layout-sidebar) - 1px), var(--color-line) 0 var(--layout-sidebar), transparent 0),
+			linear-gradient(to right, var(--color-bg-2) var(--layout-sidebar), transparent 0);
 	}
 	.side {
 		position: sticky;
@@ -60,7 +65,7 @@
 		border-top: var(--border);
 	}
 	@media (max-width: 47.99rem) {
-		.has-sb { display: block; }
+		.has-sb { display: block; background: none; }
 		.side { position: static; height: auto; overflow: visible; }
 		.has-sb .col { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
 	}

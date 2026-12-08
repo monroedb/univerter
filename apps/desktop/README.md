@@ -33,7 +33,18 @@ The bundled `.app` is what macOS knows for Dock drops and "Open With" (its Info.
 
 `node scripts/desktop-release.mjs` builds the universal app (Apple Silicon + Intel), the `.dmg` and the signed update
 archive, and writes the release files with `latest.json` to `$CARGO_TARGET_DIR/desktop-release/<version>/`. It doesn't
-publish anything.
+publish anything. The `.dmg` is also saved as `Univerter.dmg` (a version-free name), so the website's download link
+`/releases/latest/download/Univerter.dmg` always gets the newest published version. `scripts/check-dmg.mjs` fails the
+build if the `.dmg` window lost its background or icon layout (Tauri skips that styling on CI unless
+`TAURI_BUNDLER_DMG_IGNORE_CI=true`, which both workflows set).
+
+After the **first** release is published, set `DESKTOP_AVAILABLE = true` in `apps/web/src/lib/site.ts` and deploy: the
+website's /download/ button stops saying "Coming soon". (The site never asks GitHub, so it can't know by itself.)
+
+**Icons and the .dmg window:** `node scripts/desktop-art.mjs` (on a Mac) redraws `src-tauri/icons/*` and
+`src-tauri/dmg/background.tiff` from the shared design in `scripts/lib/app-icon.mjs`; `node apps/web/scripts/make-icons.mjs`
+redraws the website's favicon and PWA icons from the same design. The .dmg window size and icon positions are in
+`tauri.conf.json` (`bundle.macOS.dmg`).
 
 Release builds on GitHub: bump `version` in `tauri.conf.json` (and `Cargo.toml`), update `release-notes.md`, commit,
 then push a tag `desktop-v<version>`. `.github/workflows/desktop-release.yml` runs the checks, builds and signs, runs the
@@ -100,8 +111,10 @@ their files to the app through macOS (`open -a Univerter.app …`, the same Appl
 
 ## Layout
 
-- `src/main.rs`: window, app menu (File → Open… ⌘O, Help links), files handed over by macOS, navigation lock (outside
-  links open in the browser), downloads, background throttling off.
+- `src/main.rs`: window, app menu (About, Check for Updates, Buy Me a Coffee…, File → Open… ⌘O, Help links), files
+  handed over by macOS, navigation lock (outside links open in the browser), downloads, background throttling off.
+- `src/about.rs`: the About panel with clickable credits (website, source, Buy Me a Coffee). The coffee link is
+  `DONATE_URL` from the website's `site.ts`, read at build time by `build.rs`.
 - `src/headers.rs`: applies the website's `apps/web/static/_headers` to every response (worker scripts get their
   strict CSP, as on the website).
 - `src/opened.rs`: files and folders from the Dock icon, "Open With", ⌘O and drops on the window, waiting until the
