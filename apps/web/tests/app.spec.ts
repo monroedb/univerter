@@ -134,11 +134,12 @@ test('the queue survives client-side navigation between home, category and tool 
 	await expect(rows(page)).toHaveCount(3);
 });
 
-test('sitemap lists home, categories, privacy and every tool page, but not /design', async ({ page, request }) => {
+test('sitemap lists home, categories, privacy, download and every tool page, but not /design', async ({ page, request }) => {
 	const xml = await (await request.get('/sitemap.xml')).text();
 	const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]!).pathname);
 	expect(locs).toContain('/');
 	expect(locs).toContain('/privacy/');
+	expect(locs).toContain('/download/');
 	expect(locs.some((p) => p.startsWith('/design'))).toBe(false);
 	expect(new Set(locs).size).toBe(locs.length);
 	// Cross-check against the pages themselves: every pair linked from every category page is in the sitemap.
@@ -151,7 +152,7 @@ test('sitemap lists home, categories, privacy and every tool page, but not /desi
 		for (const h of hrefs) expect(locs).toContain(h);
 		tools += hrefs.length;
 	}
-	expect(locs.length).toBe(tools + 7);
+	expect(locs.length).toBe(tools + 8); // + home, 5 categories, privacy, download
 	const robots = await (await request.get('/robots.txt')).text();
 	expect(robots).toContain(`Sitemap: ${SITE_URL}/sitemap.xml`);
 	const design = await (await request.get('/design')).text();
