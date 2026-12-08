@@ -1,7 +1,7 @@
 Univerter for macOS: the same free, private file converter as https://univerter.app, as a Mac app. Files never
 leave your Mac.
 
-**Install:** open `Univerter_*_universal.dmg` and drag Univerter to Applications. This build isn't notarized by Apple,
+**Install:** open `Univerter.dmg` and drag Univerter to Applications. This build isn't notarized by Apple,
 so the first time you open it macOS says it can't check it for malicious software: choose **Done**, then open
 **System Settings → Privacy & Security**, scroll down and click **Open Anyway** next to Univerter. You only do this once.
 

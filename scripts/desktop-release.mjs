@@ -8,7 +8,10 @@
 // 1. `cargo tauri build --target universal-apple-darwin` (Apple Silicon + Intel): Univerter.app, the .dmg, and the
 //    updater archive Univerter.app.tar.gz signed with the update key (signature bound to the app version).
 // 2. Collects the release files in <out> (default: <cargo target dir>/desktop-release/<version>/):
-//    Univerter_<v>_universal.dmg, Univerter_<v>_universal.app.tar.gz (+ .sig), latest.json, SHA256SUMS.txt.
+//    Univerter_<v>_universal.dmg, the same disk image as Univerter.dmg (a version-free name, so the website's
+//    /releases/latest/download/Univerter.dmg link always gets the newest published version),
+//    Univerter_<v>_universal.app.tar.gz (+ .sig), latest.json, SHA256SUMS.txt.
+//    The .dmg must have its install window (background, icon layout): scripts/check-dmg.mjs, run here.
 //    latest.json points the updater at <base-url>/Univerter_<v>_universal.app.tar.gz; the default base URL is the
 //    GitHub Release for tag desktop-v<version>.
 //
@@ -44,8 +47,13 @@ if (!args.includes('--skip-build')) {
 			encoding: 'utf8'
 		}).trim();
 	}
-	// CI=true: the .dmg is made without scripting Finder (no window styling, no automation prompt).
-	const r = spawnSync('cargo', ['tauri', 'build', '--target', 'universal-apple-darwin', '--ci'], { cwd: APP_DIR, stdio: 'inherit', env: { ...env, CI: 'true' } });
+	// CI=true keeps the build non-interactive; TAURI_BUNDLER_DMG_IGNORE_CI=true still lets Tauri script Finder to lay
+	// out the .dmg window (background, icon positions). Locally, macOS may ask once to let the terminal control Finder.
+	const r = spawnSync('cargo', ['tauri', 'build', '--target', 'universal-apple-darwin', '--ci'], {
+		cwd: APP_DIR,
+		stdio: 'inherit',
+		env: { ...env, CI: 'true', TAURI_BUNDLER_DMG_IGNORE_CI: 'true' }
+	});
 	if (r.status !== 0) process.exit(r.status ?? 1);
 }
 
@@ -61,6 +69,9 @@ for (const [from, name] of Object.values(files)) {
 	if (!existsSync(from)) throw new Error(`missing build output: ${from}`);
 	copyFileSync(from, join(out, name));
 }
+const check = spawnSync(process.execPath, [join(ROOT, 'scripts/check-dmg.mjs'), join(out, files.dmg[1])], { stdio: 'inherit' });
+if (check.status !== 0) process.exit(check.status ?? 1);
+copyFileSync(join(out, files.dmg[1]), join(out, 'Univerter.dmg'));
 
 const signature = readFileSync(files.signature[0], 'utf8').trim();
 const notesFile = opt('--notes');
@@ -74,7 +85,7 @@ const latest = {
 };
 writeFileSync(join(out, 'latest.json'), JSON.stringify(latest, null, 2) + '\n');
 
-const sums = ['dmg', 'archive'].map((k) => `${createHash('sha256').update(readFileSync(join(out, files[k][1]))).digest('hex')}  ${files[k][1]}`);
+const sums = [files.dmg[1], 'Univerter.dmg', files.archive[1]].map((n) => `${createHash('sha256').update(readFileSync(join(out, n))).digest('hex')}  ${n}`);
 writeFileSync(join(out, 'SHA256SUMS.txt'), sums.join('\n') + '\n');
 console.log(`\nRelease files for ${tag} in ${out}:`);
 console.log(execFileSync('ls', ['-la', out], { encoding: 'utf8' }));

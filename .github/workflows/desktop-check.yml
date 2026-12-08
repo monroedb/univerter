@@ -72,8 +72,12 @@ jobs:
         working-directory: apps/desktop/src-tauri
         env:
           CI: 'true'
+          # still script Finder for the .dmg window (background, icon positions), as the release build does
+          TAURI_BUNDLER_DMG_IGNORE_CI: 'true'
           CARGO_TARGET_DIR: ${{ runner.temp }}/target
         run: cargo tauri build --target universal-apple-darwin --ci --config '{"bundle":{"createUpdaterArtifacts":false}}'
+      - name: The .dmg has its install window (background and icon layout)
+        run: node scripts/check-dmg.mjs "$RUNNER_TEMP"/target/universal-apple-darwin/release/bundle/dmg/Univerter_*_universal.dmg
       - name: macOS and system WebKit versions (the app uses the system WebKit; Playwright brings its own)
         run: |
           sw_vers

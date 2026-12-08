@@ -1,6 +1,7 @@
 <!--
   The Univerter mark: a heavy ink "U" on the pastel slab colour of the page (teal by default, the category colour on
-  category and tool pages). Same drawing as static/icons/mark.svg, which the PWA icons and favicon are made from.
+  category and tool pages). Same drawing as static/icons/mark.svg (also on the OpenGraph image). The favicon, PWA icons
+  and the Mac app icon use the app icon design instead (scripts/lib/app-icon.mjs).
 -->
 <script lang="ts">
 	let { size = 32 }: { size?: number } = $props();
