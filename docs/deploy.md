@@ -34,7 +34,13 @@ Node ≥ 22.18. The build itself needs no network beyond `npm ci`.
 - Or from a machine: `npm ci && npm run build && npx wrangler pages deploy` (reads `wrangler.toml` at the repo root).
 - **Custom domain:** the project's Custom domains tab → Set up a custom domain. With the domain's DNS on the same
   Cloudflare account, this adds the `CNAME @ → <project>.pages.dev` record and the certificate by itself. Then point
-  `SITE_URL` at it (above).
+  `SITE_URL` at it (above). Two settings of the domain's zone (not the Pages project) must change, or the custom
+  domain behaves differently from `<project>.pages.dev`:
+  - Speed → Real user monitoring → **Disable completely**. Otherwise Cloudflare injects its analytics beacon
+    (`static.cloudflareinsights.com`) into every page: the CSP blocks it, but it is a third-party script and the
+    live check fails on it.
+  - Caching → Configuration → Browser Cache TTL → **Respect Existing Headers**. Otherwise the zone's default (4 hours)
+    turns `/service-worker.js`'s `Cache-Control: no-cache` into `max-age=14400`.
 - **Redirect `<project>.pages.dev` to the custom domain:** account → Bulk Redirects. A redirect list with one entry
   (source `<project>.pages.dev`, target `https://<custom domain>`, 301, preserve query string, subpath matching,
   preserve path suffix; *not* "include subdomains", so preview deploys at `<hash>.<project>.pages.dev` keep working),
