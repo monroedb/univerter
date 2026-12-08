@@ -192,4 +192,26 @@ mod tests {
 		// Leading or doubled slashes are just empty components, never an absolute path.
 		assert_eq!(inside(root, "/etc/passwd").unwrap(), Path::new("/tmp/out/etc/passwd"));
 	}
+
+	/// RUSTSEC-2026-0649 / -0650 (serde_json < 1.0.157) need the key "$serde_json::private::RawValue" as an object key.
+	/// Data from the user's files (names, folder paths) only reaches Rust as JSON *string values* under keys our own
+	/// scripts write (src/desktop.js), escaped like JSON.stringify does. Even the advisory's attack used as a file name
+	/// stays one string: no extra key, no deep nesting, no stack overflow, and the name comes back unchanged.
+	#[test]
+	fn hostile_file_names_stay_string_values() {
+		let mut attack = "1".to_string();
+		for _ in 0..400 {
+			let text = format!("{}{attack}{}", "[".repeat(120), "]".repeat(120)).replace('\\', "\\u005c").replace('"', "\\u0022");
+			attack = format!(r#"{{"$serde_json::private::RawValue":"{text}"}}"#);
+		}
+		for name in [attack.as_str(), r#"x"},"$serde_json::private::RawValue":"[[[1]]]"#, "a\"b\\c\n.md"] {
+			let path = format!("lectures/{name}.md");
+			// What the page sends for fs_kind / file_create: { rootId, path }, serialized as a JSON text.
+			let body = serde_json::to_vec(&serde_json::json!({ "rootId": 1, "path": path })).unwrap();
+			let parsed: serde_json::Value = serde_json::from_slice(&body).unwrap(); // what Tauri does (ipc/protocol.rs)
+			let obj = parsed.as_object().unwrap();
+			assert_eq!(obj.keys().collect::<Vec<_>>(), ["path", "rootId"]);
+			assert_eq!(obj["path"], path.as_str());
+		}
+	}
 }

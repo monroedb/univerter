@@ -15,7 +15,8 @@ ignore = [
 	# invalid code; code that compiles is unaffected). 0.2.19 is under 14 days old, so 0.2.16 stays until 2026-12-16.
 	{ crate = "pin-project-lite@0.2.16", reason = "14-day rule; move to 0.2.19 on or after 2026-12-16" },
 	# serde_json advisories published 2026-12-06; fixed only in 1.0.157 (2026-12-07), under 14 days old. The app parses
-	# JSON only from its own page and its own config, never from users' files, so neither applies in practice.
+	# JSON only from its own page and its own config; data from users' files (names, paths) only ever arrives as escaped
+# string values, never as object keys, which both bugs need (test: files.rs, hostile_file_names_stay_string_values).
 	# Move to 1.0.157 on or after 2026-12-21 (owner decision pending on taking it earlier).
 	{ id = "RUSTSEC-2026-0649", reason = "14-day rule; serde_json 1.0.157 on or after 2026-12-21; only trusted JSON is parsed" },
 	{ id = "RUSTSEC-2026-0650", reason = "14-day rule; serde_json 1.0.157 on or after 2026-12-21; only trusted JSON is parsed" },
