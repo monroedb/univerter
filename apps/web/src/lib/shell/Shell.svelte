@@ -87,7 +87,11 @@
 		if (!dev && !__UNIVERTER_DESKTOP__ && 'serviceWorker' in navigator) {
 			navigator.serviceWorker.register('/service-worker.js', { type: 'module', scope: '/' }).catch(() => {});
 		}
+		// Mac app: title bars and alerts follow the page's theme (and the Settings window's).
+		let stopTheme: (() => void) | undefined;
+		if (__UNIVERTER_DESKTOP__) void import('../desktop/app').then((m) => (stopTheme = m.followThemeInApp()));
 		return () => {
+			stopTheme?.();
 			window.removeEventListener('keydown', onKey);
 			globalThis.cancelIdleCallback?.(handle as number);
 		};
@@ -112,11 +116,12 @@
 			{/snippet}
 			{#snippet actions()}
 				{#if !__UNIVERTER_DESKTOP__}
-					<a class="top-link" href="/download/" aria-current={page.url.pathname.startsWith('/download') ? 'page' : undefined}>
+					<a class="top-link" data-tip="Mac app" href="/download/" aria-current={page.url.pathname.startsWith('/download') ? 'page' : undefined}>
 						<Icon icon={Laptop} size={18} /><span>Mac app</span>
 					</a>
 				{/if}
-				<a class="top-icon" href={REPO_URL} rel="noopener noreferrer" aria-label="Univerter on GitHub" data-tip="Univerter on GitHub"><GitHubMark size={20} /></a>
+				<a class="top-icon top-gh" href={REPO_URL} rel="noopener noreferrer" aria-label="Univerter on GitHub" data-tip="Univerter on GitHub"><GitHubMark size={20} /></a>
+				<a class="top-icon top-coffee" href={DONATE_URL} rel="noopener noreferrer" aria-label="Buy me a coffee" data-tip="Buy me a coffee"><Icon icon={Coffee} size={20} /></a>
 			{/snippet}
 		</TopBar>
 	{/snippet}
@@ -195,7 +200,8 @@
 	}
 	/* Tooltip for the icon-only link: on hover and on keyboard focus (a native title never shows on focus). The link's
 	   accessible name is its aria-label (which takes precedence over generated content); the tooltip repeats it visually. */
-	.top-icon[data-tip]::after {
+	.top-icon[data-tip]::after,
+	.top-link[data-tip]::after {
 		content: attr(data-tip);
 		position: absolute;
 		top: calc(100% + 8px);
@@ -210,13 +216,18 @@
 		font-weight: var(--weight-semibold);
 		white-space: nowrap;
 		pointer-events: none;
-		opacity: 0;
-		transition: opacity var(--dur-fast) var(--ease);
+		/* out of layout until shown: a hidden tooltip near the right edge would still widen the page */
+		display: none;
 	}
 	.top-icon[data-tip]:hover::after,
 	.top-icon[data-tip]:focus-visible::after {
-		opacity: 1;
+		display: block;
 	}
+	/* the Mac app link has a visible label on wide screens; its tooltip only shows when it is an icon */
+	.top-link {
+		position: relative;
+	}
+
 	.top-link:hover,
 	.top-icon:hover,
 	.top-link[aria-current] {
@@ -256,6 +267,24 @@
 		.brand-top {
 			display: inline-flex;
 		}
+		/* Phones: the Mac app link, GitHub and coffee live in the footer; the header keeps search, badge and theme. */
+		.top-link,
+		.top-gh,
+		.top-coffee {
+			display: none;
+		}
+		.brand-top span {
+			font-size: var(--text-lg);
+		}
+	}
+	@media (max-width: 22rem) {
+		.brand-top span {
+			display: none;
+		}
+	}
+	/* Narrower desktop widths (the sidebar takes 16rem): the Mac app link shows its icon only, and below 64rem GitHub and
+	   coffee move to the footer, so the header never gets wider than the page. */
+	@media (max-width: 79.99rem) {
 		.top-link {
 			width: 40px;
 			padding: 0;
@@ -268,12 +297,14 @@
 			clip-path: inset(50%);
 			white-space: nowrap;
 		}
-		.brand-top span {
-			font-size: var(--text-lg);
+		.top-link[data-tip]:hover::after,
+		.top-link[data-tip]:focus-visible::after {
+			display: block;
 		}
 	}
-	@media (max-width: 22rem) {
-		.brand-top span {
+	@media (min-width: 48rem) and (max-width: 63.99rem) {
+		.top-gh,
+		.top-coffee {
 			display: none;
 		}
 	}

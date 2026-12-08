@@ -65,6 +65,14 @@ export function smallSvg(px) {
 	return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${px} ${px}"><path d="${body}" fill="${TEAL}"/><path d="${u}" fill="none" stroke="${INK}" stroke-width="${sw}" stroke-linecap="round"/></svg>`;
 }
 
+/**
+ * The in-page logo (website header, OpenGraph image): the icon's body without the grid margins, 64-unit viewBox, no
+ * sheen (it's drawn at 28–112 px). Written to apps/web/static/icons/mark.svg by make-icons.mjs.
+ */
+export function logoSvg() {
+	return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"><path d="${squircle(0, 0, 64, 64, 14.4)}" fill="${TEAL}"/>${U(32, 32, (13.2 * 64) / 824)}</svg>`;
+}
+
 /** Full-bleed square (PWA "maskable" and the iOS home-screen icon, which the platform masks itself). */
 export function fullBleedSvg() {
 	return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><defs>${SHEEN}</defs><rect width="1024" height="1024" fill="${TEAL}"/><rect width="1024" height="1024" fill="url(#sheen)"/>${U(512, 512, 15.6)}</svg>`;

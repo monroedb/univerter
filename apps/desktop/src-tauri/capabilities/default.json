@@ -1,7 +1,7 @@
 {
 	"$schema": "../gen/schemas/desktop-schema.json",
 	"identifier": "default",
-	"description": "The main window: core events only. Converters never need more than the app's own commands.",
-	"windows": ["main"],
+	"description": "The main window and the Settings window: core events only. The pages never need more than the app's own commands.",
+	"windows": ["main", "settings"],
 	"permissions": ["core:default"]
 }

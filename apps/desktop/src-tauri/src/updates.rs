@@ -1,11 +1,11 @@
-//! Updates (docs/desktop-plan.md, section 6; owner decision 2026-12-07): on first launch the app asks whether it may
+//! Updates (docs/desktop.md, "Updates"): on first launch the app asks whether it may
 //! check for updates. If the answer is yes, it checks at most once a day. "Check for Updates…" in the app menu always
 //! checks when clicked; "Check for Updates Automatically" changes the first answer.
 //!
 //! A check is the app's only network request: it downloads `latest.json` from the project's GitHub Releases
 //! (tauri.conf.json, plugins.updater.endpoints). No files, file names or settings are sent. An update is installed
 //! only after the user agrees, and only if its signature matches the public key built into the app (the private key
-//! never leaves the owner's Mac or the release workflow's secrets).
+//! is kept by the maintainers and the release workflow's secrets; it is never in the repository).
 use std::path::PathBuf;
 use std::sync::Mutex;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
@@ -70,6 +70,10 @@ impl Updates {
 		self.save(app);
 		if let Some(item) = &*self.auto_item.lock().unwrap() {
 			let _ = item.set_checked(on);
+		}
+		// An open Settings window shows the new value (the menu's checkbox can change it behind the window's back).
+		if let Some(w) = app.get_webview_window(crate::settings::LABEL) {
+			let _ = w.eval("window.dispatchEvent(new Event('univerter:settings-sync'))");
 		}
 	}
 }

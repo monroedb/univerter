@@ -49,5 +49,13 @@ export { type IconComponent, type Option, type PickedFile } from './lib/types.js
 export { splitForMiddleTruncate } from './lib/format.js';
 export { fuzzyFilter, fuzzyScore, type Searchable } from './lib/fuzzy.js';
 export { filesFromDataTransfer, filesFromInput, filesFromClipboard, dragHasFiles } from './lib/files.js';
-export { getThemePreference, setThemePreference, THEME_STORAGE_KEY, type ThemePreference } from './lib/theme.js';
+export {
+	getThemePreference,
+	setThemePreference,
+	watchThemePreference,
+	THEME_CHANGE_EVENT,
+	THEME_STORAGE_KEY,
+	THEME_SYNC_EVENT,
+	type ThemePreference
+} from './lib/theme.js';
 export { isApplePlatform } from './lib/platform.js';

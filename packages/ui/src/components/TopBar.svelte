@@ -65,6 +65,7 @@
 		align-items: center;
 		gap: var(--space-2);
 		width: min(100%, 22rem);
+		min-width: 0; /* shrinks before the actions overflow the page */
 		height: 40px;
 		padding: 0 var(--space-2) 0 var(--space-3);
 		border: var(--border-control);

@@ -1,13 +1,14 @@
 <!--
   ThemeToggle: System / Light / Dark as a radio group (native radios, so arrow keys work). Writes
-  localStorage['univerter:theme'] and <html data-theme>; "System" removes both. Compact = icons only (labels stay
+  localStorage['univerter:theme'] and <html data-theme>; "System" removes both. Follows changes made in another tab or
+  another window of the Mac app. Compact = icons only (labels stay
   accessible).
 -->
 <script lang="ts">
 	import Monitor from '@lucide/svelte/icons/monitor';
 	import Sun from '@lucide/svelte/icons/sun';
 	import Moon from '@lucide/svelte/icons/moon';
-	import { getThemePreference, setThemePreference, type ThemePreference } from '../lib/theme.js';
+	import { getThemePreference, setThemePreference, watchThemePreference, type ThemePreference } from '../lib/theme.js';
 	import Icon from './Icon.svelte';
 
 	interface Props {
@@ -25,6 +26,8 @@
 
 	$effect(() => {
 		value = getThemePreference();
+		// another tab, or another window of the Mac app, changed it
+		return watchThemePreference((pref) => (value = pref));
 	});
 
 	function pick(v: ThemePreference) {

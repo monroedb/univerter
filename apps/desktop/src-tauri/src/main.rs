@@ -1,4 +1,4 @@
-// Univerter for macOS (docs/desktop-plan.md). The window shows the same UI the website serves, built into the app
+// Univerter for macOS (docs/desktop.md). The window shows the same UI the website serves, built into the app
 // (apps/web/build-desktop, `npm run build:desktop`) and served by Tauri's custom protocol with the website's own
 // response headers (src/headers.rs). Native code only where the web version can't do the job: saving files, files
 // handed over by macOS (Dock, Open With, ⌘O, drops on the window), updates and the app menu.
@@ -10,6 +10,7 @@ mod headers;
 mod opened;
 #[cfg(feature = "selftest")]
 mod selftest;
+mod settings;
 mod updates;
 
 use std::sync::LazyLock;
@@ -47,6 +48,8 @@ fn menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
 			&MenuItem::with_id(app, "about", "About Univerter", true, None::<&str>)?,
 			&MenuItem::with_id(app, "check_updates", "Check for Updates…", true, None::<&str>)?,
 			&CheckMenuItem::with_id(app, "auto_updates", "Check for Updates Automatically", true, false, None::<&str>)?,
+			&sep()?,
+			&MenuItem::with_id(app, "settings", "Settings…", true, Some("CmdOrCtrl+,"))?,
 			&sep()?,
 			&MenuItem::with_id(app, "donate", "Buy Me a Coffee…", true, None::<&str>)?,
 			&sep()?,
@@ -123,6 +126,7 @@ fn on_menu(app: &AppHandle, id: &str) {
 			"Free, private file conversion.\nYour files never leave your Mac.",
 			&[("univerter.app", WEBSITE), ("Source code", SOURCE), ("Buy Me a Coffee", DONATE)],
 		),
+		"settings" => settings::open(app),
 		"donate" => open_in_browser(DONATE),
 		"website" => open_in_browser(WEBSITE),
 		"source" => open_in_browser(SOURCE),
@@ -168,7 +172,7 @@ pub fn on_drag_drop(app: &AppHandle, event: &DragDropEvent) {
 	}
 }
 
-/// Phase 0 spike (src/spike.js): the page reports what WKWebView offers; printed, optionally saved, then the app exits.
+/// Capability report (src/spike.js, test builds only): the page reports what WKWebView offers; printed, optionally saved, then the app exits.
 #[cfg(feature = "selftest")]
 #[tauri::command]
 fn spike_report(report: serde_json::Value) {
@@ -197,6 +201,9 @@ fn main() {
 		opened::take_opened_files,
 		opened::read_opened_file,
 		opened::source_folder,
+		settings::settings_get,
+		settings::settings_set_auto_updates,
+		settings::set_app_theme,
 	]);
 
 	#[cfg(feature = "selftest")]
@@ -218,6 +225,9 @@ fn main() {
 			opened::take_opened_files,
 			opened::read_opened_file,
 			opened::source_folder,
+			settings::settings_get,
+			settings::settings_set_auto_updates,
+			settings::set_app_theme,
 			selftest::selftest_next,
 			selftest::selftest_file,
 			selftest::selftest_open,

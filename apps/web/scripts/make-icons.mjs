@@ -1,13 +1,12 @@
-// Generates the favicon (favicon.svg, favicon.ico) and the PWA / home-screen icons from the app icon design shared
-// with the Mac app (scripts/lib/app-icon.mjs, design "A · Mint"), so the tab, the home screen and the Dock show the same
-// mark. With `--og` it also redraws the OpenGraph share image (static/icons/og.png) from the in-page "U" mark
-// (static/icons/mark.svg). Run by hand on a Mac after changing a design: `node scripts/make-icons.mjs [--og]`.
-// Outputs are committed in static/.
+// Generates the website's marks from the app icon design shared with the Mac app (scripts/lib/app-icon.mjs, design
+// "A · Mint"), so the tab, the header, the home screen and the Dock show the same mark: the favicon (favicon.svg,
+// favicon.ico), the PWA / home-screen icons, the header logo (static/icons/mark.svg, inlined by Logo.svelte) and, with
+// `--og`, the OpenGraph share image (static/icons/og.png). Run by hand on a Mac after changing the design:
+// `node scripts/make-icons.mjs [--og]`. Outputs are committed in static/.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { chromium } from 'playwright';
-import { fullBleedSvg, iconRenderer, masterSvg, smallSvg } from '../../../scripts/lib/app-icon.mjs';
+import { fullBleedSvg, iconRenderer, logoSvg, masterSvg, smallSvg } from '../../../scripts/lib/app-icon.mjs';
 
 const WEB = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const ROOT = resolve(WEB, '../..');
@@ -18,6 +17,7 @@ const MONO = font('@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-norma
 
 const INK = '#1E1B16';
 const CREAM = '#FAF5EA';
+writeFileSync(join(STATIC, 'icons/mark.svg'), logoSvg() + '\n');
 const mark = readFileSync(join(STATIC, 'icons/mark.svg'), 'utf8');
 
 const page = (body, w, h) => `<!doctype html><html><head><style>
@@ -78,18 +78,10 @@ try {
 	// maskable (Android) and the iOS home-screen icon: full-bleed squares the platform masks itself
 	writeFileSync(join(STATIC, 'icons/maskable-512.png'), await r.svg(fullBleedSvg(), 512));
 	writeFileSync(join(STATIC, 'icons/apple-touch-icon.png'), await r.svg(fullBleedSvg(), 180));
+	// OpenGraph share image (only with --og): rendered at 4× and area-filtered, so the logo's curves stay smooth
+	if (process.argv.includes('--og')) writeFileSync(join(STATIC, 'icons/og.png'), await r.html(page(og, 1200, 630), 1200, 630, 1));
 } finally {
 	await r.close();
 }
 
-// ---- OpenGraph share image (only with --og) ----
-if (process.argv.includes('--og')) {
-	const browser = await chromium.launch({ channel: 'chrome', headless: true });
-	// a fresh page at the final size: resizing one page between screenshots makes Chrome tile stale content
-	const tab = await browser.newPage({ viewport: { width: 1200, height: 630 } });
-	await tab.setContent(page(og, 1200, 630));
-	await tab.evaluate(() => document.fonts.ready);
-	writeFileSync(join(STATIC, 'icons/og.png'), await tab.screenshot({ clip: { x: 0, y: 0, width: 1200, height: 630 } }));
-	await browser.close();
-}
-console.log('favicon and PWA icons written to static/ (og.png only with --og)');
+console.log('favicon, PWA icons and mark.svg written to static/ (og.png only with --og)');
