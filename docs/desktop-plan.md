@@ -593,7 +593,8 @@ read into memory whole, so very large videos are limited by memory, as on the we
 - The self-test's `"via": "drop"` scenarios run the window's own drop handler and fail if the overlay never appears.
   A real mouse drag from Finder is on the manual checklist.
 
-**Parity** (same self-test, final code). The public and lecture sets each have 8 scenarios: file input, with every
+**Parity on this Mac** (macOS 27.2, system WebKit 22625; same self-test, final code). The public and lecture sets
+each have 8 scenarios: file input, with every
 OCR offer, opened through macOS, and dropped on the window, each saved to a folder or next to the originals.
 
 | Build | Public (123 outputs) vs website WebKit / Chrome | Lectures (72 outputs) vs website WebKit / Chrome |
@@ -601,6 +602,22 @@ OCR offer, opened through macOS, and dropped on the window, each saved to a fold
 | Debug | ✅ 123/123 / ✅ 123/123 | ✅ 72/72 / ✅ 72/72 |
 | Universal release | ✅ 123/123 / ✅ 123/123 | ✅ 72/72 / ✅ 72/72 |
 | Universal release, Intel half under Rosetta | ✅ 123/123 / ✅ 123/123 | ✅ 72/72 / ✅ 72/72 |
+
+**Open problem found by the GitHub check (macOS 15):**
+- On the `macos-15` runner (macOS 15.8.2), the app turned **every PDF into an empty Markdown file**, with no error.
+  Decks converted correctly. On that runner Safari.app is 27.2, but the system WebKit framework apps get is
+  621.3.11, about Safari 18.6.
+- Cause: pdf.js 6.5 (modern build) calls `Map.prototype.getOrInsertComputed` and `Math.sumPrecise` directly. They are
+  recent JavaScript built-ins this WebKit lacks. With `stopAtErrors: false`, pdf.js skips the failing content instead
+  of failing, so each page comes back with no text.
+- The website runs the same pdf.js. Visitors whose browser lacks these built-ins (older Safari, e.g. iOS or macOS
+  without the newest Safari) very likely get the same empty result. This still needs to be confirmed in such a
+  browser.
+- Possible fixes, owner decision pending:
+  - load pdf.js's own *legacy* build, which includes polyfills, only where those built-ins are missing (modern browsers
+    keep today's build, so their output can't change);
+  - or raise the app's minimum macOS. That leaves the website as it is.
+- The release workflow can't make a draft while this fails, because its parity step runs on the same runner.
 
 **Incidents during phase 3 (fixed):**
 - **iCloud copies again.** iCloud's file provider still manages the project folder despite its `.nosync` suffix, and it
