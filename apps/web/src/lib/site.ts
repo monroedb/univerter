@@ -22,10 +22,10 @@ export const DESKTOP_SOURCE_URL = `${REPO_URL}/tree/main/apps/desktop`;
  */
 export const DESKTOP_DMG_URL = `${REPO_URL}/releases/latest/download/Univerter.dmg`;
 /**
- * Whether a Mac release has been published. Until it is, the download button says "Coming soon". The site never
- * asks GitHub (no third-party requests), so this is flipped by hand once the first release is public.
+ * Whether a Mac release has been published (yes since desktop-v0.1.0). When false, the download button says
+ * "Coming soon". The site never asks GitHub (no third-party requests), so this is set by hand.
  */
-export const DESKTOP_AVAILABLE = false;
+export const DESKTOP_AVAILABLE = true;
 
 /** Absolute URL for a site path ("/convert/heic-to-jpg/" → "https://univerter.app/convert/heic-to-jpg/"). */
 export const absolute = (path: string): string => `${SITE_URL}${path.startsWith('/') ? path : `/${path}`}`;
