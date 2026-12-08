@@ -29,7 +29,7 @@ export interface OcrAssets {
 }
 
 export interface PdfEngineConfig extends PdfAssets {
-	/** URL of pdf.js's worker script. Default: the Vite-bundled copy; else `/engines/pdfjs/pdf.worker.min.mjs`. */
+	/** URL of pdf.js's worker script (legacy build, D26). Default: the Vite-bundled copy; else `/engines/pdfjs/pdf.worker.min.mjs`. */
 	workerSrc?: string;
 	ocr?: OcrAssets;
 	/** Replace the OCR engine (tests). */
@@ -96,11 +96,11 @@ function startNestedWorker(src: string): Promise<Worker | null> {
 
 async function loadPdfjs(): Promise<{ lib: PdfjsLib; worker?: unknown }> {
 	pdfjsPromise ??= (async () => {
-		const lib = (await import('pdfjs-dist')) as unknown as PdfjsModule;
+		const lib = (await import('pdfjs-dist/legacy/build/pdf.mjs')) as unknown as PdfjsModule;
 		let src = overrides.workerSrc;
 		if (!src) {
 			try {
-				src = (await import('pdfjs-dist/build/pdf.worker.min.mjs?url')).default;
+				src = (await import('pdfjs-dist/legacy/build/pdf.worker.min.mjs?url')).default;
 			} catch {
 				src = '/engines/pdfjs/pdf.worker.min.mjs';
 			}

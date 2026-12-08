@@ -1,5 +1,5 @@
 [
-  { "from": "pdfjs-dist/build/pdf.worker.min.mjs", "to": "pdfjs/pdf.worker.min.mjs" },
+  { "from": "pdfjs-dist/legacy/build/pdf.worker.min.mjs", "to": "pdfjs/pdf.worker.min.mjs" },
   { "from": "pdfjs-dist/cmaps", "to": "pdfjs/cmaps" },
   { "from": "pdfjs-dist/standard_fonts", "to": "pdfjs/standard_fonts" },
   { "from": "pdfjs-dist/wasm", "to": "pdfjs/wasm" },

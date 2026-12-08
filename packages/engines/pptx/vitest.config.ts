@@ -10,7 +10,7 @@ export default defineConfig({
 			{
 				// pre-bundle what the engine imports, tesseract.js too (imported lazily inside the worker), so Vite never
 				// re-optimises in the middle of a run (a cold cache would fail the first OCR import)
-				optimizeDeps: { include: ['fflate', 'fast-xml-parser', 'tesseract.js/dist/tesseract.esm.min.js', 'pdfjs-dist', 'comlink'] },
+				optimizeDeps: { include: ['fflate', 'fast-xml-parser', 'tesseract.js/dist/tesseract.esm.min.js', 'pdfjs-dist/legacy/build/pdf.mjs', 'comlink'] },
 				worker: { format: 'es' },
 				test: {
 					name: 'browser',

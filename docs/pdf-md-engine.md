@@ -49,9 +49,9 @@ D18 rule 1 (OCR only fills pictures) is not a switch: it is how OCR text enters 
 
 | Layer | File | What it does |
 |---|---|---|
-| Contract | `engine.ts` | `Engine` for the worker: lazy `import('pdfjs-dist')`, pdf.js worker from the Vite `?url` asset (fallback `/engines/pdfjs/pdf.worker.min.mjs`). CMaps, standard fonts, WASM and ICC from `/engines/pdfjs/…` (`DEFAULT_ASSETS`), overridable with `configurePdfEngine()`. Returns one `name.md` / `name.txt` (plus images). |
+| Contract | `engine.ts` | `Engine` for the worker: lazy `import('pdfjs-dist/legacy/build/pdf.mjs')` (legacy build, D26), pdf.js worker from the Vite `?url` asset (fallback `/engines/pdfjs/pdf.worker.min.mjs`). CMaps, standard fonts, WASM and ICC from `/engines/pdfjs/…` (`DEFAULT_ASSETS`), overridable with `configurePdfEngine()`. Returns one `name.md` / `name.txt` (plus images). |
 | Orchestration | `convert.ts` | Opens the PDF, resolves `pages` with core's `parsePageRange`, extracts page by page with `"Page 3 of 40"` progress and a cancel check between pages, runs the pure pipeline, then OCR and images. Shared by the engine and `scripts/run-pdf-md.ts`. |
-| Extraction (pdf.js only here) | `extract.ts` | Text items (position, size, font name, bold / italic / monospace by name, Symbol-family flag), struct-tree tags, image boxes, rules, fills and small vector marks from `getOperatorList`. pdf.js is passed in, so Node uses the legacy build and the browser the normal one. |
+| Extraction (pdf.js only here) | `extract.ts` | Text items (position, size, font name, bold / italic / monospace by name, Symbol-family flag), struct-tree tags, image boxes, rules, fills and small vector marks from `getOperatorList`. pdf.js is passed in; Node and the browser both use the legacy build (D26). |
 | Characters | `text.ts`, `symbol-font-map.ts` | Font-aware Symbol / OpenSymbol / Wingdings mapping, bullets → `•`, ligatures, Cambria Math letters, odd spaces; drops any leftover private-use glyph. |
 | Lines | `lines.ts` | Items → lines in content-stream order, superscripts / subscripts, fragment merge, radicals. |
 | Equations | `math.ts` | Glyph-level 2D regions → linear text with `<sub>` / `<sup>`. |

@@ -2,8 +2,10 @@
  * Extraction layer: the only module that talks to pdf.js. Produces plain `PageData` (positioned text items with
  * font info, merged image boxes) for the pure layout / Markdown layers.
  *
- * pdf.js is passed in (not imported) so the same code runs in the browser worker (`pdfjs-dist/build/pdf.mjs`)
- * and in the Node runner (`pdfjs-dist/legacy/build/pdf.mjs`).
+ * pdf.js is passed in (not imported) so the same code runs in the browser worker and in the Node runner. Both use
+ * pdf.js's legacy build (`pdfjs-dist/legacy/build/pdf.mjs`): the modern build calls recent built-ins
+ * (`Map.prototype.getOrInsertComputed`, `Math.sumPrecise`) that older Safari/WebKit lacks, and there every page came
+ * back without text (docs/DECISIONS.md D26).
  */
 import { ConversionError } from '@univerter/core';
 import { isSymbolFontName } from './symbol-font-map.ts';

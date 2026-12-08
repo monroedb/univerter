@@ -4,7 +4,7 @@
  * apps/web/static/engines/, so they are served from our own origin (docs/DECISIONS.md D5/D6) and cached by the
  * service worker on first use. Each engine package declares what it needs in `engine-assets.json`:
  *
- *   [{ "from": "pdfjs-dist/cmaps", "to": "pdfjs/cmaps" }, { "from": "pdfjs-dist/build/pdf.worker.min.mjs", "to": "pdfjs/pdf.worker.min.mjs" }]
+ *   [{ "from": "pdfjs-dist/cmaps", "to": "pdfjs/cmaps" }, { "from": "pdfjs-dist/legacy/build/pdf.worker.min.mjs", "to": "pdfjs/pdf.worker.min.mjs" }]
  *
  * `from` is resolved from that package's directory (node module resolution), `to` is relative to static/engines/.
  * Runs before `dev` and `build`. The output folder is generated and gitignored.
