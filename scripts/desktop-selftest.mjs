@@ -1,0 +1,112 @@
+#!/usr/bin/env node
+// desktop-selftest: the desktop parity check (docs/desktop-plan.md, section 9).
+//
+//   node scripts/desktop-selftest.mjs [--manifest apps/desktop/selftest/public.json] [--browsers webkit,chromium]
+//                                     [--skip-build] [--skip-app] [--skip-web]
+//
+// 1. Builds the website and the app with its self-test harness (`cargo tauri build --debug --no-bundle --features
+//    selftest`, which also runs `npm run build:desktop`).
+// 2. Runs the app: each scenario in the manifest goes through the real UI and "Save to folder…" (native saving) into
+//    fixtures/desktop/local/<manifest>/app/<scenario>/.
+// 3. Runs the same scenarios on the website build in Playwright (apps/web/tests/desktop-parity.prod.spec.ts), one
+//    unpacked "Download all (.zip)" per browser in fixtures/desktop/local/<manifest>/web-<browser>/<scenario>/.
+// 4. Compares every file by SHA-256. The reference is the website in WebKit (the same engine as the app); other
+//    browsers are listed for information (canvas-encoded images can differ between browser engines).
+// Private manifests (*.private.json) and all outputs stay in git-ignored places.
+import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { existsSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
+import { homedir } from 'node:os';
+import { basename, dirname, join, relative, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const args = process.argv.slice(2);
+const opt = (f, d) => (args.includes(f) ? args[args.indexOf(f) + 1] : d);
+const flag = (f) => args.includes(f);
+const manifest = relative(ROOT, resolve(opt('--manifest', 'apps/desktop/selftest/public.json')));
+const browsers = opt('--browsers', 'webkit,chromium').split(',');
+const project = { webkit: 'prod-webkit', chromium: 'prod-chrome', firefox: 'prod-firefox' };
+const out = join(ROOT, 'fixtures/desktop/local', basename(manifest, '.json'));
+const scenarios = JSON.parse(readFileSync(join(ROOT, manifest), 'utf8')).scenarios.map((s) => s.name);
+const APP_DIR = join(ROOT, 'apps/desktop/src-tauri');
+const env = { ...process.env, PATH: `${join(homedir(), '.cargo/bin')}:${process.env.PATH}` };
+
+function run(cmd, argv, options = {}) {
+	console.log(`\n$ ${cmd} ${argv.join(' ')}`);
+	const r = spawnSync(cmd, argv, { stdio: 'inherit', env, ...options });
+	if (r.status !== 0) {
+		console.error(`failed (${r.status ?? r.signal}): ${cmd} ${argv.join(' ')}`);
+		process.exit(1);
+	}
+}
+
+if (!flag('--skip-build')) {
+	if (!flag('--skip-web')) run('npm', ['run', 'build'], { cwd: ROOT });
+	if (!flag('--skip-app')) run('cargo', ['tauri', 'build', '--debug', '--no-bundle', '--features', 'selftest'], { cwd: APP_DIR });
+}
+
+if (!flag('--skip-app')) {
+	rmSync(join(out, 'app'), { recursive: true, force: true });
+	const started = Date.now();
+	run(join(APP_DIR, 'target/debug/univerter-desktop'), [], {
+		cwd: ROOT,
+		timeout: 3 * 3600_000,
+		env: { ...env, UNIVERTER_SELFTEST: join(ROOT, manifest), UNIVERTER_SELFTEST_OUT: join(out, 'app') }
+	});
+	console.log(`app: ${((Date.now() - started) / 1000).toFixed(0)} s`);
+}
+
+if (!flag('--skip-web')) {
+	const started = Date.now();
+	run('npx', ['playwright', 'test', ...browsers.map((b) => `--project=${project[b]}`), 'desktop-parity', '--workers=1'], {
+		cwd: join(ROOT, 'apps/web'),
+		env: { ...env, UNIVERTER_PARITY_MANIFEST: manifest, UNIVERTER_PARITY_OUT: out }
+	});
+	console.log(`website: ${((Date.now() - started) / 1000).toFixed(0)} s`);
+}
+
+// ---- compare ----------------------------------------------------------------------------------------------------
+function hashes(dir) {
+	const map = new Map();
+	const walk = (d) => {
+		for (const name of readdirSync(d).sort()) {
+			const p = join(d, name);
+			if (statSync(p).isDirectory()) walk(p);
+			else map.set(relative(dir, p), createHash('sha256').update(readFileSync(p)).digest('hex'));
+		}
+	};
+	if (existsSync(dir)) walk(dir);
+	return map;
+}
+
+let failed = false;
+let incomplete = false;
+console.log(`\nParity: app vs website (${manifest})\n`);
+console.log(`| Scenario | Files (app) | ${browsers.map((b) => `Identical to ${b}`).join(' | ')} |`);
+console.log(`|---|---|${browsers.map(() => '---').join('|')}|`);
+const details = [];
+for (const s of scenarios) {
+	const app = hashes(join(out, 'app', s));
+	const cells = browsers.map((b) => {
+		const web = hashes(join(out, `web-${b}`, s));
+		if (!web.size) {
+			if (b === 'webkit') incomplete = true;
+			return 'not run';
+		}
+		const names = new Set([...app.keys(), ...web.keys()]);
+		const diff = [...names].filter((n) => app.get(n) !== web.get(n));
+		if (diff.length) {
+			details.push(`${s} vs ${b}: ${diff.map((n) => `${n}${!app.has(n) ? ' (missing in app)' : !web.has(n) ? ' (only in app)' : ''}`).join(', ')}`);
+			if (b === 'webkit' || !app.size) failed = true;
+		}
+		return diff.length ? `❌ ${names.size - diff.length}/${names.size}` : `✅ ${names.size}/${names.size}`;
+	});
+	if (!app.size) failed = true;
+	console.log(`| ${s} | ${app.size} | ${cells.join(' | ')} |`);
+}
+if (details.length) console.log(`\nDifferences:\n${details.map((d) => `  ${d}`).join('\n')}`);
+if (failed) console.log('\nFAIL: the app differs from the website in WebKit (or produced nothing).');
+else if (incomplete) console.log('\nINCOMPLETE: no website (WebKit) results to compare with; run without --skip-web.');
+else console.log('\nPASS: the app matches the website in WebKit, byte for byte.');
+process.exit(failed ? 1 : incomplete ? 2 : 0);

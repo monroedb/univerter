@@ -20,3 +20,7 @@ fixtures/**/local/
 *.private.*
 # Vitest browser-mode attachments and failure screenshots
 .vitest/
+# Desktop app (Tauri) build output and generated files
+apps/web/build-desktop/
+apps/desktop/src-tauri/target/
+apps/desktop/src-tauri/gen/

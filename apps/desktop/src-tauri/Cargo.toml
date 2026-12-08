@@ -1,0 +1,33 @@
+[package]
+name = "univerter-desktop"
+version = "0.0.0"
+description = "Univerter for macOS"
+license = "MIT"
+edition = "2021"
+rust-version = "1.100"
+publish = false
+
+# Direct dependencies are pinned exactly; Cargo.lock pins the rest. Every version must be at least 14 days old
+# (node scripts/check-crates.mjs), and every licence must pass cargo-deny (deny.toml).
+[build-dependencies]
+tauri-build = { version = "=2.7.6", features = [] }
+
+[dependencies]
+tauri = { version = "=2.12.7", features = [] }
+serde = { version = "=1.0.229", features = ["derive"] }
+serde_json = "=1.0.154"
+# macOS folder and save panels. Same versions Tauri already uses (no new crates, only extra features).
+objc2 = "=0.6.5"
+objc2-foundation = { version = "=0.3.2", default-features = false, features = ["std", "NSString", "NSURL"] }
+objc2-app-kit = { version = "=0.3.2", default-features = false, features = ["std", "NSApplication", "NSOpenPanel", "NSPanel", "NSResponder", "NSSavePanel", "NSWindow", "NSView"] }
+
+[features]
+# `--features selftest`: the in-app parity harness (docs/desktop-plan.md, section 9). Never in release builds.
+selftest = []
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+panic = "abort"
+strip = true

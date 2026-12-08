@@ -1,0 +1,46 @@
+# cargo-deny policy for the desktop app's Rust crates (docs/desktop-plan.md, section 8; D11 for the npm side).
+#   cd apps/desktop/src-tauri && cargo deny --manifest-path Cargo.toml check --config ../../../deny.toml
+# The 14-day rule is checked separately: node scripts/check-crates.mjs
+
+[graph]
+# What ships: the macOS app (Apple Silicon and Intel). Crates only used on other platforms aren't compiled in.
+targets = ["aarch64-apple-darwin", "x86_64-apple-darwin"]
+all-features = true
+
+[advisories]
+# RustSec advisories (the database is fetched from GitHub when the check runs; crate names only).
+yanked = "deny"
+ignore = [
+	# Every pin-project-lite release before 0.2.19 was yanked on 2026-12-02 (a soundness fix: the macro now rejects some
+	# invalid code; code that compiles is unaffected). 0.2.19 is under 14 days old, so 0.2.16 stays until 2026-12-16.
+	{ crate = "pin-project-lite@0.2.16", reason = "14-day rule; move to 0.2.19 on or after 2026-12-16" },
+	# serde_json advisories published 2026-12-06; fixed only in 1.0.157 (2026-12-07), under 14 days old. The app parses
+	# JSON only from its own page and its own config, never from users' files, so neither applies in practice.
+	# Move to 1.0.157 on or after 2026-12-21 (owner decision pending on taking it earlier).
+	{ id = "RUSTSEC-2026-0649", reason = "14-day rule; serde_json 1.0.157 on or after 2026-12-21; only trusted JSON is parsed" },
+	{ id = "RUSTSEC-2026-0650", reason = "14-day rule; serde_json 1.0.157 on or after 2026-12-21; only trusted JSON is parsed" },
+]
+
+[licenses]
+# Only licences the current tree uses (add one only after checking it). Permissive licences, plus MPL-2.0 under the same rule as Mediabunny (used unmodified). Any GPL, AGPL or LGPL crate
+# fails this check and needs the owner's approval. MPL-2.0 today: cssparser, cssparser-macros, dtoa-short (via Tauri).
+allow = [
+	"MIT",
+	"Apache-2.0",
+	"BSD-3-Clause",
+	"Zlib",
+	"Unicode-3.0",
+	"CC0-1.0",
+	"MPL-2.0",
+]
+confidence-threshold = 0.9
+private = { ignore = true }
+
+[bans]
+multiple-versions = "allow"
+wildcards = "deny"
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]

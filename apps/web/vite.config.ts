@@ -10,7 +10,13 @@ const isolationHeaders = {
 	'Cross-Origin-Resource-Policy': 'same-origin'
 };
 
+// Desktop app build (docs/desktop-plan.md): `UNIVERTER_TARGET=desktop` (npm run build:desktop) builds the same UI into
+// build-desktop/ for the Tauri app. It only adds Tauri's IPC endpoints to the page CSP and compiles in a few
+// `__UNIVERTER_DESKTOP__` branches; in the website build that constant is false and those branches are removed.
+const desktop = process.env.UNIVERTER_TARGET === 'desktop';
+
 export default defineConfig({
+	define: { __UNIVERTER_DESKTOP__: JSON.stringify(desktop) },
 	plugins: [
 		sveltekit({
 			compilerOptions: {
@@ -20,7 +26,7 @@ export default defineConfig({
 			},
 			// Fully prerendered static site: one HTML file per route (docs/DECISIONS.md D2). 404.html is the not-found page
 			// for static hosts and the service worker's offline fallback: it boots the client router for any route.
-			adapter: adapter({ pages: 'build', assets: 'build', fallback: '404.html', strict: true }),
+			adapter: adapter({ pages: desktop ? 'build-desktop' : 'build', assets: desktop ? 'build-desktop' : 'build', fallback: '404.html', strict: true }),
 			// The shell registers src/service-worker/ itself, in production builds only.
 			serviceWorker: { register: false },
 			// Absolute asset URLs: 404.html is served at arbitrary paths (static hosts, the offline fallback), where
@@ -35,7 +41,7 @@ export default defineConfig({
 					'default-src': ['self'],
 					'script-src': ['self', 'wasm-unsafe-eval'],
 					'worker-src': ['self', 'blob:'],
-					'connect-src': ['self'],
+					'connect-src': ['self', ...(desktop ? (['ipc:', 'http://ipc.localhost'] as const) : [])],
 					'img-src': ['self', 'blob:', 'data:'],
 					'media-src': ['self', 'blob:'],
 					'font-src': ['self'],

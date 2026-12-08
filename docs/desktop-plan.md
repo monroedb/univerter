@@ -367,15 +367,105 @@ Effort is in days of focused agent work plus owner review, from a cold start on 
 | Apple changes WebKit with OS updates | Medium | Low–medium | Same exposure as Safari users; re-run the selftest on each major macOS |
 | Intel Macs untested | Medium | Low | Universal build; test the Intel half under Rosetta on Apple Silicon |
 
-## 12. Decisions needed from the owner
+## 12. Owner decisions (2026-12-07)
 
-1. **Approve this plan** and the phase order. Step 2 equals phases 0 and 1.
-2. **Installing the Rust toolchain** on this Mac (rustup, user-level, no admin), needed for step 2.
-3. **Update checks:** ask on first launch (recommended), manual only, or automatic with an off switch.
-4. **Apple Developer Program:** now, later or never, given the legal-name note in section 7.
-5. **Bundle identifier,** e.g. `app.univerter.desktop` if `univerter.app` is bought, or a fixed alternative. It can't
-   change after the first public release without breaking updates, so it's tied to the domain decision.
-6. **Minimum macOS version:** suggest macOS 14 (Sonoma), which receives current Safari/WebKit updates. Converters a
-   given WebKit can't run already say so.
-7. **Universal build (Apple Silicon + Intel)** (recommended) or Apple Silicon only.
+1. **Plan approved,** phases in this order. Step 2 = phases 0 and 1.
+2. **Rust toolchain** installed in the user folder: a stable release at least 14 days old (section 8).
+3. **Update checks:** ask on first launch, then at most once a day if the user says yes.
+4. **Apple Developer Program:** not for now; decided after the beta works.
+5. **Bundle identifier:** a temporary dev ID (`dev.univerter.prototype`) for the prototype; the final one is chosen
+   before phase 3.
+6. **Minimum macOS:** 14 (Sonoma).
+7. **Universal build** (Apple Silicon + Intel).
 8. Later: **Vision OCR default** (after its scoreboard) and **native A/V** (after its benchmark).
+
+## 13. Results: phase 0 and phase 1 (prototype)
+
+Measured on 2026-12-07, macOS 27.2.1 (Apple Silicon, 10 cores), Rust 1.100.0, Tauri 2.12.7, Tauri CLI 2.12.6.
+
+### Phase 0 results
+
+**Toolchain:** rustup 1.29.3 (2026-11-03; checksum verified) with Rust **1.100.0** (2026-11-12), installed with
+`--no-modify-path`. Rust 1.100.1 (2026-11-27) was too new. Pinned in `rust-toolchain.toml` with both macOS targets.
+
+**Crates:** 433 packages in `Cargo.lock` (432 from crates.io). After `node scripts/check-crates.mjs --fix` plus two
+manual pins, none is under 14 days old. Exceptions recorded in `deny.toml`, each with a date:
+- `pin-project-lite` 0.2.16. Every release before 0.2.19 was yanked on 2026-12-02 (a soundness fix: the macro now
+  rejects some invalid code). 0.2.19 is too new. Move on or after 2026-12-16.
+- `serde_json` 1.0.154 with RUSTSEC-2026-0649 and -0650 (published 2026-12-06; fixed only in 1.0.157 from
+  2026-12-07). The app parses JSON only from its own page and its own config, never from users' files. Move on or after
+  2026-12-21, or earlier if the owner decides.
+- `windows-sys` pinned back to 0.61.2. It's Windows-only and not compiled into the Mac app.
+
+`cargo deny check` (0.22.0): advisories, bans, licences and sources pass. Licences in the tree: MIT, Apache-2.0,
+BSD-3-Clause, Zlib, Unicode-3.0, CC0-1.0, and MPL-2.0 (cssparser, cssparser-macros and dtoa-short, via Tauri). No GPL,
+AGPL or LGPL.
+
+**WKWebView check** (the spike `src/spike.js`, current website build served from `tauri://localhost`):
+
+| Check | App (WKWebView) | Website in WebKit |
+|---|---|---|
+| Secure context; origin `tauri://localhost` | ✅ | ✅ |
+| `crossOriginIsolated` (page, and workers loaded from app URLs) | ✅ | ✅ |
+| COOP / COEP / CORP / nosniff on every response | ✅ (`app.security.headers`) | ✅ |
+| `.wasm` as `application/wasm` (streaming compile); `.mjs` as JavaScript | ✅ | ✅ |
+| pdf.js module worker starts | ✅ | ✅ |
+| Shared WASM memory really shared between page and worker | ✅ | ✅ |
+| Global `SharedArrayBuffer` | ❌ hidden (the type exists, the global name doesn't) | ✅ |
+| Blob-URL workers isolated | ❌ (`crossOriginIsolated` false inside) | ✅ |
+| WebCodecs `VideoDecoder/Encoder`, `AudioDecoder/Encoder` | ✅ | ✅ |
+| `showDirectoryPicker` / `showSaveFilePicker` | ❌ (native stand-ins, below) | ❌ |
+| `navigator.hardwareConcurrency` | 8 (WebKit caps it; the Mac has 10) | 8 |
+| CSP header on worker scripts | none (only the page's meta CSP) | ✅ from `_headers` |
+| Unknown path | `index.html` with status 200 | `404.html` |
+
+**Consequences:**
+- No fallback was needed (own protocol or localhost server).
+- The desktop build restores the `SharedArrayBuffer` global from a shared memory's buffer, in the page
+  (`src/desktop.js`) and in the engine worker (`engine.worker.ts`, compiled out of the website build). This lets the
+  AVIF encoder use threads as on the website.
+- Worker-script CSP (`_headers` on the website) is the open gap. Plan B in section 3 (our own protocol replaying
+  `_headers`) is scheduled for phase 2. Today the app loads only its own built-in files and allows no network
+  (`connect-src 'self' ipc: http://ipc.localhost`).
+
+### Phase 1 results (prototype)
+
+**How it works:**
+- `npm run build:desktop` builds the same UI into `apps/web/build-desktop/`. `UNIVERTER_TARGET=desktop` adds Tauri's
+  IPC endpoints to the page CSP and turns three `__UNIVERTER_DESKTOP__` branches on: no service worker, the
+  `SharedArrayBuffer` shim in the engine worker, and the build folder.
+- The app injects `src/desktop.js`, which provides `showDirectoryPicker` and `showSaveFilePicker` stand-ins backed by
+  Rust (`src/files.rs`: native folder and save panels, writes in 8 MB raw-byte chunks, never overwrites inside a picked
+  folder, refuses paths that leave it). So the website's own saving code runs unchanged in the app: "Save to folder…",
+  and "Download all (.zip)" through a native Save panel.
+- Single-file downloads go to `~/Downloads`, as in a browser. Links outside the app open in the default browser. The
+  page's own drop zone receives dropped files. Background throttling is off, so conversions keep going while the
+  window is hidden.
+
+**Website build unchanged:** two website builds, before and after these changes, compared file by file: 556 files
+identical, and 88 differ only by SvelteKit's per-build version stamp (HTML bootstrap, its CSP hash, `version.json`,
+`service-worker.js`), the same as any two builds. `npm run check` passes. Unit tests pass (674 tests). The browser
+suite's preview project passes (14 tests, including the private lecture batch in Chrome). The npm dependency check is
+clean.
+
+**Parity** (`node scripts/desktop-selftest.mjs`). The app's self-test drives the real UI: it adds files through the
+file input, clicks "Convert all", accepts OCR offers when the scenario asks for them, and clicks "Save to folder…".
+The same scenarios run on the website build in Playwright, and every file is compared by SHA-256:
+
+| Scenario | Files | Identical to website in WebKit | Identical to website in Chrome |
+|---|---|---|---|
+| Public PDFs (`fixtures/pdf/public`) | 30 | ✅ 30/30 | ✅ 30/30 |
+| Public PDFs, every OCR offer accepted (6) | 30 | ✅ 30/30 | ✅ 30/30 |
+| Public decks (`fixtures/pptx/public`, minus damaged/password) | 11 | ✅ 11/11 | ✅ 11/11 |
+| Public decks, every OCR offer accepted (1) | 11 | ✅ 11/11 | ✅ 11/11 |
+| 9 private lecture PDFs | 9 | ✅ 9/9 | ✅ 9/9 |
+| 9 private lecture PDFs, every OCR offer accepted (5) | 9 | ✅ 9/9 | ✅ 9/9 |
+| 9 private lecture decks | 9 | ✅ 9/9 | ✅ 9/9 |
+| 9 private lecture decks, every OCR offer accepted (2) | 9 | ✅ 9/9 | ✅ 9/9 |
+
+All outputs were saved to a folder by the app's native "Save to folder…". The private manifest
+(`apps/desktop/selftest/lectures.private.json`) and all outputs (`fixtures/desktop/local/`) are git-ignored.
+
+**Not done yet (phase 2 onward):** worker-script CSP (plan B), native drop with file paths, Dock drop and Open With,
+app menu, icons from a 1024 px source, the `.dmg`, the universal release build, the updater and its first-launch
+question, and crate licence notices in the app.
