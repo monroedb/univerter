@@ -18,7 +18,7 @@ use tauri::utils::config::BackgroundThrottlingPolicy;
 use tauri::webview::{DownloadEvent, NewWindowResponse};
 use tauri::{AppHandle, DragDropEvent, Manager, RunEvent, Url, WebviewUrl, WebviewWindowBuilder, WindowEvent, Wry};
 
-const WEBSITE: &str = "https://univerter.pages.dev";
+const WEBSITE: &str = "https://univerter.app";
 const SOURCE: &str = "https://github.com/monroedb/univerter";
 
 static HEADER_RULES: LazyLock<Vec<headers::Rule>> = LazyLock::new(headers::website_rules);

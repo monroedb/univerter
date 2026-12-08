@@ -1,4 +1,4 @@
-Univerter for macOS: the same free, private file converter as https://univerter.pages.dev, as a Mac app. Files never
+Univerter for macOS: the same free, private file converter as https://univerter.app, as a Mac app. Files never
 leave your Mac.
 
 **Install:** open `Univerter_*_universal.dmg` and drag Univerter to Applications. This build isn't notarized by Apple,

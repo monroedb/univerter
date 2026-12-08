@@ -1,8 +1,8 @@
 // live-check: browser checks against a deployed site (Chrome): isolation, service worker, one conversion per category + OCR,
 // every request recorded (origin + method), then the same conversions offline.
-//   node apps/web/scripts/live-check.mjs https://univerter.pages.dev   (docs/deploy.md, "After deploying")
+//   node apps/web/scripts/live-check.mjs https://univerter.app   (docs/deploy.md, "After deploying")
 import { chromium } from 'playwright';
-const U = (process.argv[2] ?? 'https://univerter.pages.dev').replace(/\/$/, '');
+const U = (process.argv[2] ?? 'https://univerter.app').replace(/\/$/, '');
 const F = new URL('../../../fixtures/', import.meta.url).pathname;
 const cases = [
 	['pdf-to-markdown', 'pdf/public/footnotes.pdf'],

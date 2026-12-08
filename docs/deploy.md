@@ -32,6 +32,15 @@ Node ≥ 22.18. The build itself needs no network beyond `npm ci`.
 - **Do not enable Cloudflare Web Analytics** (or any feature that injects scripts): it adds a third-party beacon, which
   the CSP blocks and the privacy promise rules out.
 - Or from a machine: `npm ci && npm run build && npx wrangler pages deploy` (reads `wrangler.toml` at the repo root).
+- **Custom domain:** the project's Custom domains tab → Set up a custom domain. With the domain's DNS on the same
+  Cloudflare account, this adds the `CNAME @ → <project>.pages.dev` record and the certificate by itself. Then point
+  `SITE_URL` at it (above).
+- **Redirect `<project>.pages.dev` to the custom domain:** account → Bulk Redirects. A redirect list with one entry
+  (source `<project>.pages.dev`, target `https://<custom domain>`, 301, preserve query string, subpath matching,
+  preserve path suffix; *not* "include subdomains", so preview deploys at `<hash>.<project>.pages.dev` keep working),
+  and a bulk redirect rule that uses the list. `_redirects` can't do this: it can't match on the hostname. Visitors with
+  the old address's service worker are redirected too, because page loads go to the network first; only offline use
+  keeps the old address's cached copy.
 
 ## Other static hosts
 
