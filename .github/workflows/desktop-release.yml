@@ -76,7 +76,7 @@ jobs:
       - name: Parity self-test, public fixtures
         env:
           CARGO_TARGET_DIR: ${{ runner.temp }}/target
-        run: node scripts/desktop-selftest.mjs --release --browsers webkit
+        run: node scripts/desktop-selftest.mjs --release --browsers webkit --show-diff
       - name: Draft release (not published)
         env:
           GH_TOKEN: ${{ github.token }}

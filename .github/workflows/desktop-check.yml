@@ -74,9 +74,14 @@ jobs:
           CI: 'true'
           CARGO_TARGET_DIR: ${{ runner.temp }}/target
         run: cargo tauri build --target universal-apple-darwin --ci --config '{"bundle":{"createUpdaterArtifacts":false}}'
+      - name: macOS and system WebKit versions (the app uses the system WebKit; Playwright brings its own)
+        run: |
+          sw_vers
+          defaults read /System/Library/Frameworks/WebKit.framework/Resources/Info.plist CFBundleVersion
+          defaults read /Applications/Safari.app/Contents/Info.plist CFBundleShortVersionString
       - name: Playwright WebKit
         run: npx playwright install webkit
       - name: Parity self-test, public fixtures (universal build with the test harness)
         env:
           CARGO_TARGET_DIR: ${{ runner.temp }}/target
-        run: node scripts/desktop-selftest.mjs --release --browsers webkit
+        run: node scripts/desktop-selftest.mjs --release --browsers webkit --show-diff

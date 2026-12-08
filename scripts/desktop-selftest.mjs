@@ -2,11 +2,12 @@
 // desktop-selftest: the desktop parity check (docs/desktop-plan.md, section 9).
 //
 //   node scripts/desktop-selftest.mjs [--manifest apps/desktop/selftest/public.json] [--browsers webkit,chromium]
-//                                     [--release] [--intel] [--skip-build] [--skip-app] [--skip-web]
+//                                     [--release] [--intel] [--skip-build] [--skip-app] [--skip-web] [--show-diff]
 //
 // --release tests the universal (Apple Silicon + Intel) release build instead of the debug build; --intel runs its
 // Intel half under Rosetta (`arch -x86_64`). Both are built with the self-test harness, which release builds for
-// users never include.
+// users never include. --show-diff prints the start of a diff for the first differing files (public manifests only:
+// private file contents are never printed).
 //
 // 1. Builds the website and the app bundle with its self-test harness (`cargo tauri build --debug --bundles app
 //    --features selftest`, which also runs `npm run build:desktop`). The bundle is needed for scenarios that hand files
@@ -143,6 +144,20 @@ for (const s of scenarios) {
 	console.log(`| ${s} | ${app.size} | ${cells.join(' | ')} |`);
 }
 if (details.length) console.log(`\nDifferences:\n${details.map((d) => `  ${d}`).join('\n')}`);
+if (details.length && flag('--show-diff') && !manifest.includes('.private.')) {
+	let shown = 0;
+	for (const s of scenarios) {
+		for (const b of browsers) {
+			const app = hashes(join(out, 'app', s), inputsOf(s));
+			const web = hashes(join(out, `web-${b}`, s));
+			for (const n of [...app.keys()].filter((n) => web.has(n) && web.get(n) !== app.get(n))) {
+				if (shown++ >= 3) break;
+				const d = spawnSync('diff', ['-u', join(out, `web-${b}`, s, n), join(out, 'app', s, n)], { encoding: 'utf8' }).stdout;
+				console.log(`\n--- ${s}/${n}: website (${b}) vs app ---\n${d.split('\n').slice(0, 40).join('\n')}`);
+			}
+		}
+	}
+}
 if (failed) console.log('\nFAIL: the app differs from the website in WebKit (or produced nothing).');
 else if (incomplete) console.log('\nINCOMPLETE: no website (WebKit) results to compare with; run without --skip-web.');
 else console.log('\nPASS: the app matches the website in WebKit, byte for byte.');
