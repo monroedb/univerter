@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// desktop-update-test: the updater, end to end, without GitHub (docs/desktop-plan.md, section 6).
+// desktop-update-test: the updater, end to end, without GitHub (docs/desktop.md, "Updates").
 //
 //   node scripts/desktop-update-test.mjs [--skip-build]
 //

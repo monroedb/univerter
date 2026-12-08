@@ -3,7 +3,7 @@
 UI-free, engine-agnostic contracts and runtime. Everything else builds on this package; change it only through
 the app (docs/DECISIONS.md D3).
 
-## Adding or implementing a converter (engine agents)
+## Adding or implementing a converter
 
 1. **Spec** (`packages/engines/<engine>/src/specs.ts`): light metadata only. `import type` and `defineConverter`
    from `@univerter/core`, and a lazy loader: `engine: () => import('./engine.ts').then((m) => m.createX('png'))`.

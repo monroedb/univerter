@@ -1,4 +1,4 @@
-# cargo-deny policy for the desktop app's Rust crates (docs/desktop-plan.md, section 8; D11 for the npm side).
+# cargo-deny policy for the desktop app's Rust crates (docs/desktop.md, "Supply chain"; D11 for the npm side).
 #   cd apps/desktop/src-tauri && cargo deny --manifest-path Cargo.toml check --config ../../../deny.toml
 # The 14-day rule is checked separately: node scripts/check-crates.mjs
 
@@ -27,7 +27,7 @@ ignore = [
 
 [licenses]
 # Only licences the current tree uses (add one only after checking it). Permissive licences, plus MPL-2.0 under the same rule as Mediabunny (used unmodified). Any GPL, AGPL or LGPL crate
-# fails this check and needs the owner's approval. MPL-2.0 today: cssparser, cssparser-macros, dtoa-short (via Tauri).
+# fails this check and needs a maintainer's review. MPL-2.0 today: cssparser, cssparser-macros, dtoa-short (via Tauri).
 allow = [
 	"MIT",
 	"Apache-2.0",

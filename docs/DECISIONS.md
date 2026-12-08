@@ -1,7 +1,7 @@
 # Univerter: design decisions
 
 The decisions that shape Univerter, each with its reason. They are binding: change one only by editing this file with a
-reason. Code comments cite them by number (D1…D25), so numbers never change; a decision that no longer applies keeps a
+reason. Code comments cite them by number (D1…D26), so numbers never change; a decision that no longer applies keeps a
 one-line entry.
 
 ## Background (what shaped the decisions)
@@ -149,12 +149,12 @@ two-column PDF** whose content stream order differs from reading order. Symbol /
 
 ### D12. Testing
 Vitest per package (fixture in → expected out), Playwright for e2e (every converter, 30-file mixed batch, no-network,
-offline, mobile viewport), Lighthouse budget (perf ≥ 95, a11y = 100). Private or large test files go in
+offline, mobile viewport), Lighthouse budget (perf ≥ 95, a11y = 100). Your own or large test files go in
 `fixtures/<category>/local/` (gitignored); the local-corpus tests run over them when present and skip otherwise.
 
 ### D13. Third-party material stays out of the repository
 No third-party code, assets or copy enters `apps/` or `packages/` except through declared dependencies (D11). Design or
-architecture research is written up in our own words; raw captures of other sites are never committed or shipped.
+architecture research is written up in the project's own words; captures of other sites are never committed or shipped.
 
 ### D14. PDF → Markdown: slide subtitles
 Slide decks: `#` once for the deck title, `##` for every slide title, and `###` **only** for a real subtitle: short,
@@ -218,12 +218,12 @@ licences, listed in `THIRD_PARTY.md`. The LGPL components it lists (libheif-js f
 the FFmpeg AAC encoder) ship unmodified as separate, lazily loaded, replaceable files with their licence texts (D11);
 Mediabunny and its encoder wrappers are MPL-2.0, used unmodified.
 
-## Later (approved, not scheduled yet)
+## Later (not scheduled)
 - **PPTX → PDF: not built.** Only LibreOffice compiled to WASM is good enough on real decks (JS renderers lose
   σ/equations and break layouts), but the prebuilt needs `'unsafe-eval'`, ships GPL-2 fonts and is a ~50 MB,
   desktop-only download (~1 GB RAM). **If revisited:** our own reproducible LibreOffice build (no `'unsafe-eval'`, our
   own permissive fonts, roughly half the download; about 1.5–3 weeks with CI). No "text handout" PDF either: PPTX →
-  Markdown then Markdown → PDF covers that. A simplified PPTX → PDF prototype handled text, bullets, tables,
+  Markdown then Markdown → PDF covers that. A simplified PPTX → PDF experiment handled text, bullets, tables,
   superscripts and pictures, but old Equation Editor objects exist only as WMF/EMF previews, which browsers can't
   display.
 - **PDF → Markdown LaTeX output:** an optional setting for equations as `$…$` (D18).
@@ -307,7 +307,7 @@ byte-identical, and any change to shared code must keep both engines' tests pass
   `convert.ts`). A PDF that really has no text and no errors (blank pages) still converts. Test:
   `packages/engines/pdf-md/src/empty-guard.node.test.ts` (reproduces the bug in a Node process without the two built-ins).
 - **Proof modern browsers are unchanged:** 155 outputs per browser (the 30 public PDFs as Markdown, Markdown with OCR
-  Always, Markdown with images and as text; the 9 private lectures as Markdown with the OCR offer used, and as text) were
+  Always, Markdown with images and as text; 9 real-world slide decks as Markdown with the OCR offer used, and as text) were
   byte-identical before and after in Chrome, Firefox and WebKit (465 of 465). Conversion time of the 5 largest PDFs
   (median of 14 runs each, builds alternated): between 3.6% faster and 3.3% slower in every browser, so no slowdown over
   the 10% limit. The legacy files are a little larger (gzip: main library 137 → 156 KB, worker 380 → 396 KB), loaded once
@@ -366,4 +366,4 @@ byte-identical, and any change to shared code must keep both engines' tests pass
   the chunk next to it holds only our `heic.ts` calling its API; no libheif-js code is bundled (D11 holds).
 - **PDF → Markdown in the app:** the app's output is checked byte-identical to the engine's in Chrome, Firefox and
   WebKit (`apps/web/tests/pdf.prod.spec.ts`).
-- **Private test files** live only in `fixtures/<category>/local/` (gitignored) and are never committed.
+- **Your own test files** live only in `fixtures/<category>/local/` (gitignored) and are never committed.

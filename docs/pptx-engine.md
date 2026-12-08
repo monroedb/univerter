@@ -96,7 +96,7 @@ pptx routes in `converters.prod.spec.ts`, .pptx in the mixed batch.
 
 ## Equation recovery: what was chosen
 
-- **a. Text from the WMF / EMF preview** (built): every OLE equation in a private set of lecture decks comes out as
+- **a. Text from the WMF / EMF preview** (built): every OLE equation in a set of real-world decks comes out as
   text this way. No new dependency.
 - **b. MTEF from the `Equation Native` stream** (built, primary): our own compound-file reader
   (`cfb.ts`, regular and mini streams) and MTEF 3 / 5 reader (`mtef.ts`). On those decks all but one OLE equation read

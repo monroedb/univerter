@@ -1,5 +1,5 @@
 // Desktop app glue, injected into every page of the app window before the page's own scripts (src/main.rs).
-// Not part of the website build. (docs/desktop-plan.md, sections 4 and 5.3)
+// Not part of the website build. (docs/desktop.md, "WebKit specifics" and "Saving")
 (() => {
 	if (window.top !== window || window.__univerterDesktop) return;
 	const invoke = (cmd, args, options) => window.__TAURI_INTERNALS__.invoke(cmd, args, options);

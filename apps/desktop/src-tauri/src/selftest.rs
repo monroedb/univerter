@@ -1,4 +1,4 @@
-//! In-app parity harness (docs/desktop-plan.md, section 9), compiled only with `--features selftest`.
+//! In-app parity harness (docs/desktop.md, "Testing"), compiled only with `--features selftest`.
 //!
 //!   UNIVERTER_SELFTEST=<manifest.json> UNIVERTER_SELFTEST_OUT=<empty dir> univerter-desktop
 //!

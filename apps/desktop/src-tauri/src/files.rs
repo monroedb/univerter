@@ -1,4 +1,4 @@
-//! Native saving (docs/desktop-plan.md, section 5.3). WKWebView has no File System Access API, so the page gets small
+//! Native saving (docs/desktop.md, "Saving"). WKWebView has no File System Access API, so the page gets small
 //! stand-ins for `showDirectoryPicker` / `showSaveFilePicker` (src/desktop.js) backed by these commands. The website's
 //! own saving code (apps/web/src/lib/download/save.ts) then runs unchanged.
 //!

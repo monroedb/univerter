@@ -1,11 +1,19 @@
-# Desktop app checks (docs/desktop-plan.md, sections 8–9): supply-chain checks, Rust tests, the universal build, and
+# Desktop app checks (docs/desktop.md, "Supply chain" and "Testing"): supply-chain checks, Rust tests, the universal build, and
 # the parity self-test on the public fixtures (app vs website in WebKit, file by file). Nothing is published.
 # Actions are GitHub's own, pinned to full commits of releases at least 14 days old.
 name: Desktop check
 
 on:
   push:
-    branches: [desktop]
+    branches: [main]
+    paths:
+      - 'apps/**'
+      - 'packages/**'
+      - 'scripts/**'
+      - 'deny.toml'
+      - 'rust-toolchain.toml'
+      - 'package-lock.json'
+      - '.github/workflows/desktop-*.yml'
   pull_request:
     paths:
       - 'apps/**'

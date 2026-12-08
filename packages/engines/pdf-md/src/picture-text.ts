@@ -415,7 +415,7 @@ export function slideVerdict(s: TextStats, box: Box, pageW: number, pageH: numbe
 	return c.textInk / Math.max(0.01, 1 - c.ruleInk) >= 0.75 && c.graphic <= 0.2;
 }
 
-/** The decision on the statistics (thresholds measured on a private set of lecture decks; see docs/pdf-md-engine.md). */
+/** The decision on the statistics (thresholds measured on real-world slide decks; see docs/pdf-md-engine.md). */
 export function isPictureOfText(s: TextStats): boolean {
 	return s.lines >= 3 && s.ink >= 0.005 && s.ink <= 0.4 && s.mid <= 0.2 && s.textInk >= 0.8 && s.graphic <= 0.2 && s.ruleInk <= 0.3 && s.density >= 1.2 && s.lineH >= 6;
 }

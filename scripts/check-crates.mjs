@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// check-crates: the 14-day rule for Rust crates (docs/desktop-plan.md, section 8). The npm counterpart is check-deps.mjs.
+// check-crates: the 14-day rule for Rust crates (docs/desktop.md, "Supply chain"). The npm counterpart is check-deps.mjs.
 //
 //   node scripts/check-crates.mjs [--lock apps/desktop/src-tauri/Cargo.lock] [--days 14] [--fix]
 //   node scripts/check-crates.mjs --latest tauri tauri-build ...   newest release of each crate that is old enough

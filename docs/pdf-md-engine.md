@@ -5,8 +5,8 @@ D17 (language-aware spacing), D18 (table screenshots and OCR rules), D20 (credit
 wrapped tables) in [`docs/DECISIONS.md`](DECISIONS.md).
 
 The engine was developed against the synthetic public fixtures (`fixtures/pdf/public/`, see its `SOURCES.md`), one real
-public-domain PDF (NIST) and a private set of lecture decks that is not in the repository. Rules found on the private decks
-are described here in general terms, with made-up examples.
+public-domain PDF (NIST) and a set of real-world slide decks that can't be shared and isn't in the repository. Rules found
+on those decks are described here in general terms, with made-up examples.
 
 ## Running it
 
@@ -405,7 +405,7 @@ picture says `*[Figure: picture of text, not read]*` next to a warning; the conv
    (photos), **≥ 80 % of the ink in text lines**, ≤ 30 % of it in long runs, and ≤ 20 % of the inked height in rows that have
    ink outside text lines (chart and diagram areas).
 
-Measured on every candidate in the fixtures, NIST and the private decks, each checked by eye: the rule flags screenshots of
+Measured on every candidate in the fixtures, NIST and the real-world decks, each checked by eye: the rule flags screenshots of
 text and **no photo, chart or diagram** (bar charts with legends, line charts with notes, diagrams with explanatory
 paragraphs, flow diagrams, photos and logos are all rejected).
 

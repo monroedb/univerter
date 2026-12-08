@@ -1,4 +1,4 @@
-# Desktop release (docs/desktop-plan.md, section 6). Runs when a tag desktop-vX.Y.Z is pushed. It builds the
+# Desktop release (docs/desktop.md, "Updates"). Runs when a tag desktop-vX.Y.Z is pushed. It builds the
 # universal app, signs the update with the update key (secrets TAURI_SIGNING_PRIVATE_KEY and
 # TAURI_SIGNING_PRIVATE_KEY_PASSWORD in the desktop-release environment, set by the owner), runs the checks and the parity self-test, and creates a
 # DRAFT GitHub Release. Nothing is public until the owner reviews the draft and clicks Publish.
@@ -19,7 +19,7 @@ jobs:
   release:
     runs-on: macos-15
     timeout-minutes: 150
-    environment: desktop-release # desktop-v* tags only; the owner (monroedb) approves each run
+    environment: desktop-release # desktop-v* tags only; a maintainer approves each run
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

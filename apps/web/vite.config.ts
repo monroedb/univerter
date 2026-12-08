@@ -10,7 +10,7 @@ const isolationHeaders = {
 	'Cross-Origin-Resource-Policy': 'same-origin'
 };
 
-// Desktop app build (docs/desktop-plan.md): `UNIVERTER_TARGET=desktop` (npm run build:desktop) builds the same UI into
+// Desktop app build (docs/desktop.md): `UNIVERTER_TARGET=desktop` (npm run build:desktop) builds the same UI into
 // build-desktop/ for the Tauri app. It only adds Tauri's IPC endpoints to the page CSP and compiles in a few
 // `__UNIVERTER_DESKTOP__` branches; in the website build that constant is false and those branches are removed.
 const desktop = process.env.UNIVERTER_TARGET === 'desktop';

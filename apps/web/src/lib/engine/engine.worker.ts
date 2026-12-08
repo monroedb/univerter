@@ -5,7 +5,7 @@ import { registry } from '../registry';
 // Desktop app only (compiled out of the website build): WKWebView isolates the app and shared WASM memory works, but
 // WebKit hides the SharedArrayBuffer global there, so threaded WASM (the AVIF encoder) would silently fall back to one
 // thread. Restore the global from a shared memory's buffer. Engines load lazily, so this runs before any of them.
-// (docs/desktop-plan.md, "Phase 0 results")
+// (docs/desktop.md, "WebKit specifics")
 if (__UNIVERTER_DESKTOP__ && typeof SharedArrayBuffer === 'undefined') {
 	try {
 		const ctor = new WebAssembly.Memory({ initial: 0, maximum: 0, shared: true }).buffer.constructor;

@@ -1,5 +1,5 @@
 /**
- * Desktop app only (docs/desktop-plan.md, section 5): files handed over by macOS (Dock, Open With, File → Open…)
+ * Desktop app only (docs/desktop.md, "Native features"): files handed over by macOS (Dock, Open With, File → Open…)
  * arrive through the app's injected glue (apps/desktop/src-tauri/src/desktop.js), and "Save next to originals"
  * writes results beside them with the same FolderSaver as "Save to folder…" (never overwriting anything).
  * Only reached behind `__UNIVERTER_DESKTOP__`, so the website build doesn't include it.

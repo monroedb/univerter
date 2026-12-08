@@ -1,5 +1,5 @@
 /**
- * Website half of the desktop parity check (docs/desktop-plan.md, section 9). Runs the scenarios of a self-test
+ * Website half of the desktop parity check (docs/desktop.md, "Testing"). Runs the scenarios of a self-test
  * manifest (apps/desktop/selftest/*.json) through the website exactly as the app's harness (apps/desktop/src-tauri/
  * src/selftest.js) runs them in the app: add the files, "Convert all", accept OCR offers if asked, then take every
  * result. The website can't save to a folder outside Chromium, so it takes "Download all (.zip)" and unpacks it into

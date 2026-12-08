@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// desktop-selftest: the desktop parity check (docs/desktop-plan.md, section 9).
+// desktop-selftest: the desktop parity check (docs/desktop.md, "Testing").
 //
 //   node scripts/desktop-selftest.mjs [--manifest apps/desktop/selftest/public.json] [--browsers webkit,chromium]
 //                                     [--release] [--intel] [--skip-build] [--skip-app] [--skip-web] [--show-diff]

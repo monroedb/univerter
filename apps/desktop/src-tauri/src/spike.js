@@ -1,7 +1,7 @@
-// Phase 0 spike (docs/desktop-plan.md, section 4): runs once in the main window after the page loads and reports what
+// WKWebView capability report (docs/desktop.md, "WebKit specifics"): runs once in the main window after the page loads and reports what
 // the web platform offers inside WKWebView. Only injected when UNIVERTER_SPIKE=1. The URL-worker probe needs
 // src/spike-worker.js copied to <frontendDist>/_app/__spike-worker.js before the build (assets are embedded at compile time).
-// Result on 2026-12-07 (macOS 27.2.1): docs/desktop-plan.md, "Phase 0 results".
+// The results are summarised in docs/desktop.md, "WebKit specifics".
 (function () {
 	if (window.top !== window || window.__univerterSpike) return;
 	window.__univerterSpike = true;

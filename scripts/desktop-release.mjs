@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// desktop-release: build the macOS app for release and prepare the files of a GitHub Release (docs/desktop-plan.md,
+// desktop-release: build the macOS app for release and prepare the files of a GitHub Release (docs/desktop.md,
 // section 6). It never creates or publishes a release itself: the release workflow makes a *draft*
 // (.github/workflows/desktop-release.yml), and only the owner publishes it.
 //

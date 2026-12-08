@@ -1,5 +1,5 @@
 <!--
-  Desktop app only (docs/desktop-plan.md, section 5): "Save next to originals" for files opened through macOS (Dock,
+  Desktop app only (docs/desktop.md, "Native features"): "Save next to originals" for files opened through macOS (Dock,
   Open With, ⌘O). BatchPanel renders it among the queue's actions under `{#if __UNIVERTER_DESKTOP__}`, so the website
   build doesn't include it.
 -->

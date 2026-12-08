@@ -12,7 +12,7 @@
 //   automated without the user enabling Remote Automation). prod-chrome also runs `*.large.spec.ts` (memory / large
 //   files; generated at test time; opt-in with UNIVERTER_LARGE=1 because it takes minutes and GBs of temp space).
 // - mobile-iphone (WebKit) / mobile-pixel (Chrome): `*.mobile.spec.ts`, real device viewports, touch and UA.
-// Port 4400 is the user's own preview server: never used here.
+// Port 4400 is left for a developer's own preview server (serve-build.mjs's default): never used here.
 import { defineConfig, devices } from '@playwright/test';
 
 const DEV = 5175;

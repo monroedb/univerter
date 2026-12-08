@@ -47,6 +47,10 @@ Node ≥ 22.18. The build itself needs no network beyond `npm ci`.
   and a bulk redirect rule that uses the list. `_redirects` can't do this: it can't match on the hostname. Visitors with
   the old address's service worker are redirected too, because page loads go to the network first; only offline use
   keeps the old address's cached copy.
+- **Redirect `www.<custom domain>` to the custom domain:** DNS → a proxied `CNAME www → <custom domain>` record, then
+  Rules → Redirect Rules → a Single Redirect: request URL `*://www.<custom domain>/*` (wildcard pattern), target
+  `https://<custom domain>/${2}`, 301, preserve query string. `${2}` is the path; `${1}` would be the scheme. Both
+  `http://` and `https://` requests are redirected, with the path and query kept.
 
 ## Other static hosts
 

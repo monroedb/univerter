@@ -1,6 +1,6 @@
 //! Response headers from the website's own `apps/web/static/_headers` (docs/DECISIONS.md D5), applied to every file
 //! the app serves, so the app and the website keep one source of truth. This is what gives worker scripts their
-//! strict CSP (`/_app/*`, `/engines/*`), which Tauri's protocol alone doesn't send (docs/desktop-plan.md, section 13).
+//! strict CSP (`/_app/*`, `/engines/*`), which Tauri's protocol alone doesn't send (docs/desktop.md, "How the app loads").
 //!
 //! Semantics follow the static host's: every rule whose path matches applies (`/*` matches everything, a trailing
 //! `*` is a prefix match). A header set by several matching rules keeps the last value, except Content-Security-Policy,
@@ -8,7 +8,7 @@
 //!
 //! Cache-Control is left out: it tells browsers when to revalidate files after a website deploy, but the app's files
 //! can't change until the app itself is updated, so revalidating them (`/engines/*`) would only be wasted work. (No
-//! speed difference was measurable either way in the lecture self-test.)
+//! speed difference was measurable either way in the self-test.)
 use tauri::http::{HeaderName, HeaderValue, Response};
 
 const HEADERS_FILE: &str = include_str!("../../../web/static/_headers");

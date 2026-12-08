@@ -1,5 +1,5 @@
 //! Files handed to the app by macOS: dropped on the Dock icon, "Open With → Univerter", or File → Open… (⌘O)
-//! (docs/desktop-plan.md, section 5.4). They wait here until the page takes them (src/desktop.js), so files sent
+//! (docs/desktop.md, "Opening files"). They wait here until the page takes them (src/desktop.js), so files sent
 //! while the app is still starting aren't lost. A dropped folder is opened recursively, keeping its structure as the
 //! website does for folder drops ("photos/2024/a.jpg").
 //!
