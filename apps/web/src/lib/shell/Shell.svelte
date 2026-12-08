@@ -79,8 +79,9 @@
 		const idle = globalThis.requestIdleCallback ?? ((fn: () => void) => setTimeout(fn, 2000));
 		const handle = idle(() => void loadPalette(), { timeout: 5000 });
 
-		// Offline support: production only (the dev server's modules aren't stable enough to cache).
-		if (!dev && 'serviceWorker' in navigator) {
+		// Offline support: production only (the dev server's modules aren't stable enough to cache). The desktop app has
+		// every file built in, and WKWebView has no service workers on its app scheme.
+		if (!dev && !__UNIVERTER_DESKTOP__ && 'serviceWorker' in navigator) {
 			navigator.serviceWorker.register('/service-worker.js', { type: 'module', scope: '/' }).catch(() => {});
 		}
 		return () => {

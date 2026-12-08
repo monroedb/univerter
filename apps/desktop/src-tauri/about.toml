@@ -1,0 +1,8 @@
+# cargo-about: licence notices for the Rust crates built into the app (docs/desktop-plan.md, section 8).
+#   cargo about generate about.hbs -o licenses/rust-crates.html --frozen --fail
+# Regenerate whenever Cargo.lock changes; the desktop check workflow fails if the committed file is stale.
+# Same allow list as deny.toml. --frozen: the lockfile as is and no network (licence data from the crates' sources).
+accepted = ["MIT", "Apache-2.0", "BSD-3-Clause", "Zlib", "ISC", "Unicode-3.0", "CC0-1.0", "MPL-2.0"]
+targets = ["aarch64-apple-darwin", "x86_64-apple-darwin"]
+ignore-build-dependencies = true
+ignore-dev-dependencies = true

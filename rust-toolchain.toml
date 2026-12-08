@@ -1,0 +1,6 @@
+# Pinned Rust for the desktop app (docs/desktop-plan.md, section 8): a stable release at least 14 days old.
+# 1.100.0 was released 2026-11-12; 1.100.1 (2026-11-27) is too new.
+[toolchain]
+channel = "1.100.0"
+profile = "minimal"
+targets = ["aarch64-apple-darwin", "x86_64-apple-darwin"]

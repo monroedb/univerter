@@ -1,0 +1,235 @@
+{
+	"$schema": "https://schema.tauri.app/config/2",
+	"productName": "Univerter",
+	"version": "0.1.0",
+	"identifier": "io.github.monroedb.univerter",
+	"build": {
+		"beforeBuildCommand": "npm run build:desktop",
+		"frontendDist": "../../web/build-desktop"
+	},
+	"app": {
+		"windows": [],
+		"security": {
+			"csp": null,
+			"headers": {
+				"Cross-Origin-Opener-Policy": "same-origin",
+				"Cross-Origin-Embedder-Policy": "require-corp",
+				"Cross-Origin-Resource-Policy": "same-origin",
+				"X-Content-Type-Options": "nosniff"
+			}
+		}
+	},
+	"bundle": {
+		"active": true,
+		"targets": [
+			"app",
+			"dmg"
+		],
+		"icon": [
+			"icons/32x32.png",
+			"icons/128x128.png",
+			"icons/128x128@2x.png",
+			"icons/icon.icns",
+			"icons/icon.png"
+		],
+		"macOS": {
+			"minimumSystemVersion": "14.0",
+			"signingIdentity": "-"
+		},
+		"fileAssociations": [
+			{
+				"name": "PDF document",
+				"ext": [
+					"pdf"
+				],
+				"contentTypes": [
+					"com.adobe.pdf"
+				],
+				"role": "Viewer",
+				"rank": "Alternate"
+			},
+			{
+				"name": "PowerPoint presentation",
+				"ext": [
+					"pptx"
+				],
+				"contentTypes": [
+					"org.openxmlformats.presentationml.presentation"
+				],
+				"role": "Viewer",
+				"rank": "Alternate"
+			},
+			{
+				"name": "Word document",
+				"ext": [
+					"docx"
+				],
+				"contentTypes": [
+					"org.openxmlformats.wordprocessingml.document"
+				],
+				"role": "Viewer",
+				"rank": "Alternate"
+			},
+			{
+				"name": "Web page",
+				"ext": [
+					"html",
+					"htm",
+					"xhtml"
+				],
+				"contentTypes": [
+					"public.html"
+				],
+				"role": "Viewer",
+				"rank": "Alternate"
+			},
+			{
+				"name": "Markdown",
+				"ext": [
+					"md",
+					"markdown",
+					"mdown",
+					"mkd"
+				],
+				"contentTypes": [
+					"net.daringfireball.markdown"
+				],
+				"role": "Viewer",
+				"rank": "Alternate"
+			},
+			{
+				"name": "Plain text",
+				"ext": [
+					"txt",
+					"text"
+				],
+				"contentTypes": [
+					"public.plain-text"
+				],
+				"role": "Viewer",
+				"rank": "Alternate"
+			},
+			{
+				"name": "Image",
+				"ext": [
+					"png",
+					"jpg",
+					"jpeg",
+					"jpe",
+					"jfif",
+					"webp",
+					"avif",
+					"heic",
+					"heif",
+					"hif",
+					"svg",
+					"gif",
+					"bmp"
+				],
+				"contentTypes": [
+					"public.png",
+					"public.jpeg",
+					"org.webmproject.webp",
+					"public.avif",
+					"public.heic",
+					"public.heif",
+					"public.svg-image",
+					"com.compuserve.gif",
+					"com.microsoft.bmp"
+				],
+				"role": "Viewer",
+				"rank": "Alternate"
+			},
+			{
+				"name": "Audio",
+				"ext": [
+					"mp3",
+					"wav",
+					"wave",
+					"ogg",
+					"oga",
+					"opus",
+					"flac",
+					"m4a",
+					"aac"
+				],
+				"contentTypes": [
+					"public.mp3",
+					"com.microsoft.waveform-audio",
+					"org.xiph.flac",
+					"com.apple.m4a-audio",
+					"public.aac-audio"
+				],
+				"role": "Viewer",
+				"rank": "Alternate"
+			},
+			{
+				"name": "Video",
+				"ext": [
+					"mp4",
+					"m4v",
+					"webm",
+					"mov",
+					"qt"
+				],
+				"contentTypes": [
+					"public.mpeg-4",
+					"com.apple.m4v-video",
+					"org.webmproject.webm",
+					"com.apple.quicktime-movie"
+				],
+				"role": "Viewer",
+				"rank": "Alternate"
+			},
+			{
+				"name": "Data",
+				"ext": [
+					"csv",
+					"tsv",
+					"json",
+					"yaml",
+					"yml",
+					"xml",
+					"xlsx"
+				],
+				"contentTypes": [
+					"public.comma-separated-values-text",
+					"public.tab-separated-values-text",
+					"public.json",
+					"public.yaml",
+					"public.xml",
+					"org.openxmlformats.spreadsheetml.sheet"
+				],
+				"role": "Viewer",
+				"rank": "Alternate"
+			},
+			{
+				"name": "Folder",
+				"ext": [],
+				"contentTypes": [
+					"public.folder"
+				],
+				"role": "Viewer",
+				"rank": "None"
+			}
+		],
+		"createUpdaterArtifacts": true,
+		"copyright": "\u00a9 2026 monroedb. MIT licence.",
+		"category": "public.app-category.utilities",
+		"shortDescription": "Free, private file conversion on your Mac.",
+		"resources": {
+			"licenses/rust-crates.html": "licenses/rust-crates.html",
+			"../../../THIRD_PARTY.md": "licenses/THIRD_PARTY.md",
+			"../../../LICENSE": "licenses/LICENSE"
+		}
+	},
+	"plugins": {
+		"updater": {
+			"pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDM1QTFFRTk0OTc1RTY2RTYKUldUbVpsNlhsTzZoTlUydDMvVExHMk8xK2hkZXNkUGJWK0tKSU14R3VGd0ZIUVJONnZ1eS9zRVgK",
+			"endpoints": [
+				"https://github.com/monroedb/univerter/releases/latest/download/latest.json"
+			],
+			"requireSignedVersion": true
+		}
+	}
+}

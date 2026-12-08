@@ -100,7 +100,8 @@ export class FolderSaver {
 	written = 0;
 	readonly name: string;
 
-	private constructor(dir: FileSystemDirectoryHandle) {
+	/** Use pick() for the folder picker; the desktop app also makes one for a known folder (desktop/originals.ts). */
+	constructor(dir: FileSystemDirectoryHandle) {
 		this.#dir = dir;
 		this.name = dir.name;
 	}

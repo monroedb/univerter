@@ -16,6 +16,7 @@
   "scripts": {
     "dev": "npm run dev -w @univerter/web",
     "build": "npm run build -w @univerter/web",
+    "build:desktop": "UNIVERTER_TARGET=desktop npm run build -w @univerter/web",
     "preview": "npm run preview -w @univerter/web",
     "check": "npm run check --workspaces --if-present",
     "test": "npm run test --workspaces --if-present && node --test scripts/",

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Univerter for macOS: Rust crate licences</title>
+<style>body{font:15px/1.5 -apple-system,system-ui,sans-serif;max-width:52rem;margin:2rem auto;padding:0 1rem}pre{white-space:pre-wrap;background:#f6f3ec;padding:1rem;border-radius:8px;font-size:12px}li{margin:.1rem 0}</style>
+</head>
+<body>
+<h1>Rust crates in Univerter for macOS</h1>
+<p>The native part of the Mac app is built with these open-source Rust crates. Their licences and notices follow.
+The web part's components (the same as the website's) are listed in THIRD_PARTY.md, next to this file.</p>
+<h2>Licences used</h2>
+<ul>
+{{#each overview}}<li><a href="#{{id}}">{{name}}</a>: {{count}} crate{{#if (gt count 1)}}s{{/if}}</li>
+{{/each}}</ul>
+<h2>Licence texts</h2>
+{{#each licenses}}<section>
+<h3 id="{{id}}">{{name}}</h3>
+<p>Used by: {{#each used_by}}{{crate.name}} {{crate.version}}{{#unless @last}}, {{/unless}}{{/each}}</p>
+<pre>{{text}}</pre>
+</section>
+{{/each}}
+</body>
+</html>
