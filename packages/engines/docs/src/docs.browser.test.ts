@@ -1,8 +1,8 @@
 /// <reference types="vite/client" />
 import type { OutputFile, SerializedError } from '@univerter/core';
 import { afterAll, describe, expect, it } from 'vitest';
-import * as pdfjs from 'pdfjs-dist';
-import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
+import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
+import pdfWorkerUrl from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?url';
 import type { DocsAssets } from './assets.ts';
 import type { DocsConversion } from './engine.ts';
 import sampleMdUrl from '../../../../fixtures/docs/public/sample.md?url';
@@ -18,7 +18,7 @@ import tablePdfUrl from '../../../../fixtures/pdf/public/table-and-lists.pdf?url
 import threePagesUrl from '../../../../fixtures/pdf/public/running-header-footer.pdf?url';
 
 // pdf.js files straight from node_modules (the app serves copies at /engines/pdfjs/).
-const pdfjsBase = pdfWorkerUrl.replace(/build\/pdf\.worker\.min\.mjs.*$/, '');
+const pdfjsBase = pdfWorkerUrl.replace(/legacy\/build\/pdf\.worker\.min\.mjs.*$/, '');
 const assets: DocsAssets = {
 	pdfjsWorker: pdfWorkerUrl,
 	pdfjsCMaps: `${pdfjsBase}cmaps/`,

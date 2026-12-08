@@ -13,11 +13,11 @@ import { docsAssets } from './assets.ts';
 export const MAX_PIXELS = 40_000_000;
 export const MAX_SIDE = 16_000;
 
-type PdfJs = typeof import('pdfjs-dist');
+type PdfJs = typeof import('pdfjs-dist/legacy/build/pdf.mjs');
 let pdfjsPromise: Promise<PdfJs> | undefined;
 
 function loadPdfJs(): Promise<PdfJs> {
-	pdfjsPromise ??= import('pdfjs-dist').catch((e) => {
+	pdfjsPromise ??= import('pdfjs-dist/legacy/build/pdf.mjs').catch((e) => {
 		pdfjsPromise = undefined;
 		throw new ConversionError('engine-load-failed', undefined, { detail: String(e) });
 	});

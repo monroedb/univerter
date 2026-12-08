@@ -2,8 +2,8 @@
 
 DOCX/HTML → Markdown, Markdown → HTML/PDF, PDF → PNG/JPG. Everything runs in a Web Worker and each conversion
 lazily imports only its own libraries (minified+gzip, measured with esbuild): Markdown → HTML 19 KB, HTML → Markdown
-73 KB, DOCX → Markdown 173 KB, Markdown → PDF 347 KB + ~25 KB per font file used, PDF → images 138 KB + the pdf.js
-worker (380 KB, served from `/engines/pdfjs/`).
+73 KB, DOCX → Markdown 173 KB, Markdown → PDF 347 KB + ~25 KB per font file used, PDF → images 156 KB + the pdf.js
+worker (396 KB, served from `/engines/pdfjs/`; both pdf.js's legacy build since D26, was 138 KB + 380 KB).
 
 - **HTML parsing in a worker** (no `DOMParser` there): domino (`@mixmark-io/domino`, BSD-2-Clause), the
   spec-compliant HTML5 parser turndown itself uses under Node. Chosen over linkedom because real-world HTML is often

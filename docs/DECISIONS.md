@@ -292,6 +292,27 @@ byte-identical, and any change to shared code must keep both engines' tests pass
   steps and sends recognition heartbeats (otherwise a slow language download or a long table read could look like a
   stall). The download-failure test passes for a deck in Chrome, Firefox and WebKit.
 
+### D26. pdf.js's legacy build everywhere, and no empty file when text goes missing
+- **Found** by the desktop app's GitHub check on macOS 15, whose system WebKit is about Safari 18.6: every PDF became an
+  empty Markdown file with no error. pdf.js 6.5's modern build calls `Map.prototype.getOrInsertComputed` and
+  `Math.sumPrecise`, recent built-ins that engine lacks. Each page failed, the engine skipped failed pages ("one
+  unreadable page should not sink the document") and wrote what was left: nothing. The website ran the same code, so
+  visitors on an older Safari got the same result.
+- **Fix:** every pdf.js import (PDF → Markdown/Text, PDF → images, their pdf.js worker) uses
+  `pdfjs-dist/legacy/build`, same version 6.5.438. It brings its own polyfills, used only where a built-in is missing.
+  Only the legacy worker ships (`/engines/pdfjs/pdf.worker.min.mjs` and the bundled `?url` copy); the modern one is gone,
+  not kept alongside. The Node runners already used the legacy build, so the app and the reference now run the same code.
+- **Guard:** if pdf.js failed on any page, or the selected pages have text, and the result is still empty, the row shows
+  "This PDF's text couldn't be read, so no empty file was saved…" instead of saving an empty file (`guardEmpty` in
+  `convert.ts`). A PDF that really has no text and no errors (blank pages) still converts. Test:
+  `packages/engines/pdf-md/src/empty-guard.node.test.ts` (reproduces the bug in a Node process without the two built-ins).
+- **Proof modern browsers are unchanged:** 155 outputs per browser (the 30 public PDFs as Markdown, Markdown with OCR
+  Always, Markdown with images and as text; the 9 private lectures as Markdown with the OCR offer used, and as text) were
+  byte-identical before and after in Chrome, Firefox and WebKit (465 of 465). Conversion time of the 5 largest PDFs
+  (median of 14 runs each, builds alternated): between 3.6% faster and 3.3% slower in every browser, so no slowdown over
+  the 10% limit. The legacy files are a little larger (gzip: main library 137 → 156 KB, worker 380 → 396 KB), loaded once
+  per engine worker.
+
 ## Known issues (PDF → Markdown)
 - **Key/value lists** come out as lines ("Coupon 5%") rather than a table; in the untagged fixture some rows join into
   one paragraph. **Accepted** as fine for notes.

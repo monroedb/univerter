@@ -6,7 +6,7 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
 	// Pre-bundle the engine's libraries up front so Vite never reloads mid-run (also inside the test worker).
 	optimizeDeps: {
-		include: ['mammoth', 'turndown', '@joplin/turndown-plugin-gfm', '@mixmark-io/domino', 'marked', 'pdfmake/build/pdfmake.js', 'pdfjs-dist']
+		include: ['mammoth', 'turndown', '@joplin/turndown-plugin-gfm', '@mixmark-io/domino', 'marked', 'pdfmake/build/pdfmake.js', 'pdfjs-dist/legacy/build/pdf.mjs']
 	},
 	test: {
 		projects: [

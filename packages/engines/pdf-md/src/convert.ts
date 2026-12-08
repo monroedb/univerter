@@ -123,6 +123,7 @@ export async function convertPdf(pdfjs: PdfjsLib, data: Uint8Array, o: ConvertPd
 		const nums = parsePageRange(o.pages ?? '', doc.numPages);
 		if (!nums.length) throw new ConversionError('invalid-options', `The page range "${o.pages}" has no pages in this ${doc.numPages}-page PDF.`);
 		const pages: PageData[] = [];
+		const failed: string[] = [];
 		for (let i = 0; i < nums.length; i++) {
 			if (o.signal?.aborted) throw new ConversionError('cancelled');
 			o.onProgress?.((i / nums.length) * 0.88, `Page ${i + 1} of ${nums.length}`);
@@ -131,6 +132,7 @@ export async function convertPdf(pdfjs: PdfjsLib, data: Uint8Array, o: ConvertPd
 			} catch (e) {
 				if (e instanceof ConversionError) throw e;
 				// one unreadable page should not sink the document
+				failed.push(`page ${nums[i]}: ${e instanceof Error ? e.message : String(e)}`);
 				pages.push({ num: nums[i]!, width: 612, height: 792, items: [], images: [] });
 			}
 		}
@@ -207,6 +209,7 @@ export async function convertPdf(pdfjs: PdfjsLib, data: Uint8Array, o: ConvertPd
 		}
 		o.onProgress?.(0.99, 'Building Markdown');
 		const res = renderAnalysis(analysis, { target: o.target, flavor: o.flavor ?? 'gfm', pageBreaks: o.pageBreaks ?? 'none', figureImages, ...(equationImages?.size ? { equationImages } : {}), ...(features.creditLines ? { credits: { images: !!o.images } } : {}) });
+		guardEmpty(res.text, pages, failed);
 		return report ? { ...res, images, ocr: report } : { ...res, images };
 	} catch (e) {
 		if (e instanceof ConversionError) throw e;
@@ -214,6 +217,22 @@ export async function convertPdf(pdfjs: PdfjsLib, data: Uint8Array, o: ConvertPd
 	} finally {
 		await closePdf(doc);
 	}
+}
+
+/** Shown instead of writing an empty file when pdf.js failed or the PDF's text went missing (D26). */
+export const EMPTY_RESULT_MESSAGE = "This PDF's text couldn't be read, so no empty file was saved. Try again, or try another browser.";
+
+/**
+ * Never hand back an empty file for a PDF that has text, or when pdf.js reported errors (D26). An older WebKit made
+ * pdf.js's modern build fail on every page and the result was an empty .md with no error. A PDF that really has no
+ * text and no errors (blank pages) still gives its (empty) output.
+ */
+export function guardEmpty(text: string, pages: readonly PageData[], failed: readonly string[]): void {
+	if (text.trim() !== '') return;
+	const hasText = pages.some((p) => p.items.some((it) => it.str.trim() !== ''));
+	if (!failed.length && !hasText) return;
+	const detail = failed.length ? `pdf.js failed on ${failed.length} of ${pages.length} pages (${failed[0]})` : `the PDF has text on ${pages.filter((p) => p.items.some((it) => it.str.trim() !== '')).length} pages but the output is empty`;
+	throw new ConversionError('internal', EMPTY_RESULT_MESSAGE, { detail });
 }
 
 /**
