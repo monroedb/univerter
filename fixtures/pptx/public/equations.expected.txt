@@ -1,0 +1,33 @@
+Equation Editor 3.0
+
+The variance of returns:
+
+σ^2 = 0.04
+
+MathType
+
+σ^2 = a / b + xi
+
+Text after the equation.
+
+An Equation Without Readable Text
+
+[Equation]
+
+Read from Equation Native (MTEF 3)
+
+σ^2 = (a+b) / c + x_i + √y
+
+Read from Equation Native (MTEF 5)
+
+P_0 = 1 / r
+
+Unparseable MTEF, Scattered Preview
+
+[Equation]
+
+Greek Code Page Previews
+
+%ΔQ
+
+σ = 0.2

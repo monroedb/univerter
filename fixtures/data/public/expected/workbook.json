@@ -1,0 +1,29 @@
+[
+  {
+    "id": "00123",
+    "name": "Ana Souza",
+    "born": "1990-05-17",
+    "score": 91.5,
+    "member": true,
+    "last_login": "2024-03-01T14:30:00",
+    "double_score": 183
+  },
+  {
+    "id": "00456",
+    "name": "Bjørn Ek",
+    "born": "1985-12-01",
+    "score": 78,
+    "member": false,
+    "last_login": "2024-01-02T08:05:00",
+    "double_score": 156
+  },
+  {
+    "id": "1001",
+    "name": "Chen Wei",
+    "born": "2000-02-29",
+    "score": 100,
+    "member": true,
+    "last_login": "2023-12-31T23:59:00",
+    "double_score": 200
+  }
+]

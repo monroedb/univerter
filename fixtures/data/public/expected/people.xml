@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<root>
+  <item>
+    <id>00123</id>
+    <name>Ana Souza</name>
+    <city>São Paulo</city>
+    <score>91.5</score>
+    <active>true</active>
+    <joined>2024-03-01</joined>
+    <notes>Says &quot;hi&quot;, often</notes>
+  </item>
+  <item>
+    <id>00456</id>
+    <name>Bjørn Ek</name>
+    <city>Oslo</city>
+    <score>78</score>
+    <active>false</active>
+    <joined>2023-11-15</joined>
+    <notes>Line one
+line two</notes>
+  </item>
+  <item>
+    <id>1001</id>
+    <name>Chen Wei</name>
+    <city>北京</city>
+    <score>100</score>
+    <active>true</active>
+    <joined>2022-01-09</joined>
+    <notes/>
+  </item>
+  <item>
+    <id>1002</id>
+    <name>Dara O&apos;Neil</name>
+    <city>Cork, IE</city>
+    <score>1.5</score>
+    <active>true</active>
+    <joined>2021-07-30</joined>
+    <notes>+353 21 000 0000</notes>
+  </item>
+</root>

@@ -1,0 +1,23 @@
+{
+  "name": "@univerter/engine-pptx",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./specs": "./src/specs.ts"
+  },
+  "dependencies": {
+    "@univerter/core": "*",
+    "@univerter/engine-pdf-md": "*",
+    "fast-xml-parser": "^5.12.1",
+    "fflate": "^0.8.3"
+  },
+  "scripts": {
+    "check": "tsc -p tsconfig.json",
+    "test": "vitest run --passWithNoTests"
+  },
+  "sideEffects": false,
+  "devDependencies": {
+    "marked": "18.2.1"
+  }
+}

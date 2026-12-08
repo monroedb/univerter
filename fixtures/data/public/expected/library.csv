@@ -1,0 +1,4 @@
+@id,@lang,title,author,year,isbn,note,title.@edition
+b1,en,The Left Hand of Darkness,Ursula K. Le Guin,1969,0441478123,,
+b2,fr,L'Étranger,Albert Camus,1942,00012345,Contains <angle> brackets & ampersands,
+b3,en,Dune,Frank Herbert,1965,,,2

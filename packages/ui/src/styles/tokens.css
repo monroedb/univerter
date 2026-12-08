@@ -1,0 +1,393 @@
+/*
+ * Univerter design tokens (v1.2): soft tactile. The live token file.
+ * Direction: docs/DECISIONS.md D8 (replacing the hard neo-brutalist v0).
+ *   Soft by default: cream paper, pastel category colours, 1px hairlines, blurred shadows, rounded corners,
+ *   big heavy display titles.
+ *   Hard-offset touches only in three places: the primary button's press, keycaps (kbd), and the focus ring
+ *   (outline ring everywhere; inputs also get a hard-offset focus shadow).
+ * Contrast: every text/UI pair below is computed in docs/design-contrast.md (WCAG AA, both themes, 0 failures).
+ *
+ * Fonts (self-host woff2, Latin subset, no CDN at runtime; check licences when adding one):
+ *   Display + body: "Bricolage Grotesque Variable", wght axis only (200-800), SIL OFL 1.1,
+ *                   npm @fontsource-variable/bricolage-grotesque (wght.css: 41 KB latin woff2)
+ *   Mono:           "IBM Plex Mono" 400/500 latin, SIL OFL 1.1, npm @fontsource/ibm-plex-mono (15 KB each)
+ *
+ * Breakpoints (CSS vars cannot be used in @media, so these are documentation):
+ *   sm 40rem (640px) | md 48rem (768px, sidebar collapses below this) | lg 64rem (1024px)
+ *   xl 80rem (1280px) | 2xl 96rem (1536px)
+ *
+ * Theme switching: follows prefers-color-scheme unless <html data-theme="light|dark"> is set.
+ */
+:root {
+  color-scheme: light;
+
+  /* ---- colour: paper and ink ---- */
+  --color-bg: #FAF5EA;            /* cream paper */
+  --color-bg-2: #F3ECDD;          /* sidebar, wells, table stripes */
+  --color-surface: #FFFDF8;       /* cards, top bar, modals */
+  --color-field: #FFFFFF;         /* inputs, selects */
+  --color-ink: #1E1B16;           /* text */
+  --color-ink-muted: #5A5347;     /* secondary text (passes 4.5:1 on every surface) */
+  --color-ink-subtle: #6E675A;    /* captions, placeholders (passes 4.5:1 on every surface) */
+  --color-ink-faint: rgb(30 27 22 / 0.35); /* decorative only (glyphs, illustration strokes); never for text */
+
+  /* ---- colour: lines ---- */
+  --color-line: rgb(30 27 22 / 0.10);        /* hairline: cards, dividers, panels */
+  --color-line-strong: rgb(30 27 22 / 0.20); /* hairline on hover, drop zone edge, table grid */
+  --color-control: #8D8576;                  /* 1px border of inputs, selects, toggles, checkboxes (>= 3:1, WCAG 1.4.11) */
+
+  /* ---- colour: brand accent (links, primary actions, focus) ---- */
+  --color-accent: #0B6E68;        /* deep teal */
+  --color-on-accent: #FFFFFF;
+  --color-accent-soft: #BDEDE4;   /* pastel teal: default --color-cat on pages without a category */
+  --color-focus: #0B6E68;
+  --color-focus-on-cat: #0B6E68;  /* ring on pastel fills (light theme: same teal, passes 3:1 on every pastel) */
+  --color-overlay: rgb(30 27 22 / 0.32);
+
+  /* ---- colour: status (text colours pass 4.5:1; *-soft are fills behind ink text) ---- */
+  --color-danger: #B42318;
+  --color-on-danger: #FFFFFF;      /* text on a --color-danger fill (danger button) */
+  --color-danger-soft: #FCDCD7;
+  --color-success: #16794A;
+  --color-success-soft: #CFF0DC;
+  --color-warning: #8A5A00;
+  --color-warning-soft: #FCEBC3;
+
+  /* ---- colour: category pastels (ink text on all of them passes 4.5:1) ---- */
+  --color-on-cat: #1E1B16;
+  --color-cat-documents: #FBE38A; /* lemon butter */
+  --color-cat-images: #FFB5CF;    /* bubblegum */
+  --color-cat-audio: #A8E6A1;     /* pea green */
+  --color-cat-video: #A9D4FF;     /* sky */
+  --color-cat-data: #FFB98A;      /* apricot */
+  --color-lock: #D9CCFF;          /* on-device badge (lavender, with a lock icon) */
+  --color-cat: var(--color-accent-soft); /* set per page: [data-cat="audio"] { --color-cat: var(--color-cat-audio) } */
+  /* Tints for large areas (hero, drop zone, selected rows): fixed per category and per theme, NOT color-mix(), because
+     mixing a pastel into near-black looks muddy in dark mode (lemon turns olive). Light = 22% / 40% of the pastel over
+     --color-surface; dark = hand-picked darker, desaturated versions (documents leans amber, not olive). */
+  --color-cat-documents-tint: #FEF7E0;
+  --color-cat-documents-tint-strong: #FDF3CC;
+  --color-cat-images-tint: #FFEDEF;
+  --color-cat-images-tint-strong: #FFE0E8;
+  --color-cat-audio-tint: #ECF8E5;
+  --color-cat-audio-tint-strong: #DCF4D5;
+  --color-cat-video-tint: #ECF4FA;
+  --color-cat-video-tint-strong: #DDEDFB;
+  --color-cat-data-tint: #FFEEE0;
+  --color-cat-data-tint-strong: #FFE2CC;
+  --color-accent-tint: #F0F9F4;
+  --color-accent-tint-strong: #E5F7F0;
+  --color-cat-tint: var(--color-accent-tint);               /* re-pointed per [data-cat] below */
+  --color-cat-tint-strong: var(--color-accent-tint-strong);
+  /* --press-shadow-color and --shadow-press* depend on --color-cat, so they are declared in the ":root, [data-cat]"
+     block below (custom properties resolve where they are declared, not where they are used). */
+
+  /* ---- typography ---- */
+  --font-display: "Bricolage Grotesque Variable", "Bricolage Grotesque", "Helvetica Neue", Arial, system-ui, sans-serif;
+  --font-body: "Bricolage Grotesque Variable", "Bricolage Grotesque", "Helvetica Neue", Arial, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --text-2xs: 0.6875rem;  /* 11 kbd */
+  --text-xs: 0.75rem;     /* 12 labels, chips */
+  --text-sm: 0.875rem;    /* 14 secondary, table cells */
+  --text-base: 1rem;      /* 16 body */
+  --text-lg: 1.125rem;    /* 18 lead */
+  --text-xl: 1.375rem;    /* 22 card titles */
+  --text-2xl: 1.875rem;   /* 30 section headings, drop zone title */
+  --text-3xl: 2.75rem;    /* 44 tool page title */
+  --text-display: clamp(2.75rem, 1.6rem + 4.8vw, 5.5rem); /* 44 to 88: hero / category titles */
+  --leading-display: 0.92;
+  --leading-tight: 1.08;
+  --leading-snug: 1.25;
+  --leading-body: 1.55;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --weight-display: 800;  /* big heavy titles */
+  --tracking-display: -0.04em;
+  --tracking-heading: -0.02em;
+  --tracking-body: -0.003em;
+  --tracking-label: 0.04em;  /* small uppercase labels */
+
+  /* ---- spacing (4px base) ---- */
+  --space-0: 0;
+  --space-1: 0.25rem;  /* 4 */
+  --space-2: 0.5rem;   /* 8 */
+  --space-3: 0.75rem;  /* 12 */
+  --space-4: 1rem;     /* 16 */
+  --space-5: 1.25rem;  /* 20 */
+  --space-6: 1.5rem;   /* 24 */
+  --space-8: 2rem;     /* 32 */
+  --space-10: 2.5rem;  /* 40 */
+  --space-12: 3rem;    /* 48 */
+  --space-16: 4rem;    /* 64 */
+  --space-24: 6rem;    /* 96 */
+  --layout-sidebar: 256px;
+  --layout-header: 60px;
+  --layout-max: 1280px;
+  --layout-gutter: clamp(1rem, 0.5rem + 2vw, 2.5rem);
+
+  /* ---- borders and radii ---- */
+  --border-width: 1px;
+  --border: var(--border-width) solid var(--color-line);
+  --border-strong: var(--border-width) solid var(--color-line-strong);
+  --border-control: var(--border-width) solid var(--color-control);
+  --radius-xs: 4px;    /* kbd */
+  --radius-sm: 8px;    /* chips, small buttons, inputs */
+  --radius: 12px;      /* buttons, menus, queue rows */
+  --radius-lg: 18px;   /* cards, drop zone, modals, command palette */
+  --radius-xl: 26px;   /* hero panels */
+  --radius-pill: 999px; /* progress bar, on-device badge, toggles */
+
+  /* ---- soft shadows (blurred, warm ink) ---- */
+  --shadow-xs: 0 1px 1px rgb(30 27 22 / 0.05);
+  --shadow-sm: 0 1px 2px rgb(30 27 22 / 0.05), 0 2px 6px rgb(30 27 22 / 0.05);
+  --shadow-md: 0 2px 4px rgb(30 27 22 / 0.05), 0 8px 20px rgb(30 27 22 / 0.08);
+  --shadow-lg: 0 4px 8px rgb(30 27 22 / 0.06), 0 16px 36px rgb(30 27 22 / 0.10);
+  --shadow-xl: 0 8px 16px rgb(30 27 22 / 0.08), 0 28px 64px rgb(30 27 22 / 0.16);
+
+  /* ---- the three hard-offset touches (the press slab colours are in the ":root, [data-cat]" block) ---- */
+  --press-offset: 3px;                              /* :active sinks by the full shadow offset */
+  --shadow-kbd: 1.5px 1.5px 0 0 rgb(30 27 22 / 0.30);
+  --focus-ring-width: 3px;
+  --focus-ring-offset: 2px;
+  --shadow-focus-field: 3px 3px 0 0 var(--color-focus); /* inputs: hard-offset focus shadow */
+
+  /* ---- motion ---- */
+  --dur-press: 80ms;     /* :active press */
+  --dur-fast: 140ms;     /* hover lift, colour changes */
+  --dur: 200ms;          /* drop zone, panels, tint changes */
+  --dur-slow: 280ms;     /* sheets, modal enter */
+  --ease: cubic-bezier(0.22, 0.9, 0.3, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --hover-lift: -1px;    /* soft elements lift by 1px on hover (cards: -2px) */
+
+  /* ---- z-index ---- */
+  --z-base: 0;
+  --z-sticky: 10;
+  --z-dropdown: 20;
+  --z-overlay: 40;   /* full-page drag overlay, modal backdrop */
+  --z-modal: 50;     /* modal, command palette */
+  --z-toast: 60;
+}
+
+/* ---- dark: warm near-black paper, light ink, pastels deepened so dark ink text still passes ---- */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --color-bg: #171512;
+    --color-bg-2: #12100E;
+    --color-surface: #201D19;
+    --color-field: #1B1915;
+    --color-ink: #EFE8DA;
+    --color-ink-muted: #BFB7A8;
+    --color-ink-subtle: #ADA596;
+    --color-ink-faint: rgb(239 232 218 / 0.30);
+    --color-line: rgb(255 255 255 / 0.09);
+    --color-line-strong: rgb(255 255 255 / 0.18);
+    --color-control: #7D7568;
+    --color-accent: #5FD6C9;
+    --color-on-accent: #0F1A18;
+    --color-accent-soft: #7FCFC2;
+    --color-focus: #5FD6C9;
+    --color-focus-on-cat: #16130F;
+    --color-overlay: rgb(0 0 0 / 0.55);
+    --color-danger: #FF8A7A;
+    --color-on-danger: #16130F;
+    --color-danger-soft: #4A221D;
+    --color-success: #5FD99A;
+    --color-success-soft: #173826;
+    --color-warning: #F2C14E;
+    --color-warning-soft: #3D2F10;
+    --color-on-cat: #16130F;
+    --color-cat-documents: #E2CB62;
+    --color-cat-images: #E79AB8;
+    --color-cat-audio: #8FCB88;
+    --color-cat-video: #8DB9E8;
+    --color-cat-data: #E99D6A;
+    --color-lock: #B7A6EE;
+    --color-cat-documents-tint: #2E2617;
+    --color-cat-documents-tint-strong: #3D311A;
+    --color-cat-images-tint: #2F1F28;
+    --color-cat-images-tint-strong: #432A38;
+    --color-cat-audio-tint: #1F2A1F;
+    --color-cat-audio-tint-strong: #2A3B29;
+    --color-cat-video-tint: #1B2431;
+    --color-cat-video-tint-strong: #253447;
+    --color-cat-data-tint: #30221A;
+    --color-cat-data-tint-strong: #45301F;
+    --color-accent-tint: #172A27;
+    --color-accent-tint-strong: #203B37;
+    --shadow-xs: 0 1px 1px rgb(0 0 0 / 0.30);
+    --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.30), 0 2px 6px rgb(0 0 0 / 0.25);
+    --shadow-md: 0 2px 4px rgb(0 0 0 / 0.30), 0 8px 20px rgb(0 0 0 / 0.35);
+    --shadow-lg: 0 4px 8px rgb(0 0 0 / 0.35), 0 16px 36px rgb(0 0 0 / 0.45);
+    --shadow-xl: 0 8px 16px rgb(0 0 0 / 0.40), 0 28px 64px rgb(0 0 0 / 0.55);
+    --shadow-kbd: 1.5px 1.5px 0 0 rgb(0 0 0 / 0.60);
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-bg: #171512;
+  --color-bg-2: #12100E;
+  --color-surface: #201D19;
+  --color-field: #1B1915;
+  --color-ink: #EFE8DA;
+  --color-ink-muted: #BFB7A8;
+  --color-ink-subtle: #ADA596;
+  --color-ink-faint: rgb(239 232 218 / 0.30);
+  --color-line: rgb(255 255 255 / 0.09);
+  --color-line-strong: rgb(255 255 255 / 0.18);
+  --color-control: #7D7568;
+  --color-accent: #5FD6C9;
+  --color-on-accent: #0F1A18;
+  --color-accent-soft: #7FCFC2;
+  --color-focus: #5FD6C9;
+  --color-focus-on-cat: #16130F;
+  --color-overlay: rgb(0 0 0 / 0.55);
+  --color-danger: #FF8A7A;
+  --color-on-danger: #16130F;
+  --color-danger-soft: #4A221D;
+  --color-success: #5FD99A;
+  --color-success-soft: #173826;
+  --color-warning: #F2C14E;
+  --color-warning-soft: #3D2F10;
+  --color-on-cat: #16130F;
+  --color-cat-documents: #E2CB62;
+  --color-cat-images: #E79AB8;
+  --color-cat-audio: #8FCB88;
+  --color-cat-video: #8DB9E8;
+  --color-cat-data: #E99D6A;
+  --color-lock: #B7A6EE;
+  --color-cat-documents-tint: #2E2617;
+  --color-cat-documents-tint-strong: #3D311A;
+  --color-cat-images-tint: #2F1F28;
+  --color-cat-images-tint-strong: #432A38;
+  --color-cat-audio-tint: #1F2A1F;
+  --color-cat-audio-tint-strong: #2A3B29;
+  --color-cat-video-tint: #1B2431;
+  --color-cat-video-tint-strong: #253447;
+  --color-cat-data-tint: #30221A;
+  --color-cat-data-tint-strong: #45301F;
+  --color-accent-tint: #172A27;
+  --color-accent-tint-strong: #203B37;
+  --shadow-xs: 0 1px 1px rgb(0 0 0 / 0.30);
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.30), 0 2px 6px rgb(0 0 0 / 0.25);
+  --shadow-md: 0 2px 4px rgb(0 0 0 / 0.30), 0 8px 20px rgb(0 0 0 / 0.35);
+  --shadow-lg: 0 4px 8px rgb(0 0 0 / 0.35), 0 16px 36px rgb(0 0 0 / 0.45);
+  --shadow-xl: 0 8px 16px rgb(0 0 0 / 0.40), 0 28px 64px rgb(0 0 0 / 0.55);
+  --shadow-kbd: 1.5px 1.5px 0 0 rgb(0 0 0 / 0.60);
+}
+
+/* ---- category scoping ---- */
+[data-cat="documents"] { --color-cat: var(--color-cat-documents); --color-cat-tint: var(--color-cat-documents-tint); --color-cat-tint-strong: var(--color-cat-documents-tint-strong); }
+[data-cat="images"] { --color-cat: var(--color-cat-images); --color-cat-tint: var(--color-cat-images-tint); --color-cat-tint-strong: var(--color-cat-images-tint-strong); }
+[data-cat="audio"] { --color-cat: var(--color-cat-audio); --color-cat-tint: var(--color-cat-audio-tint); --color-cat-tint-strong: var(--color-cat-audio-tint-strong); }
+[data-cat="video"] { --color-cat: var(--color-cat-video); --color-cat-tint: var(--color-cat-video-tint); --color-cat-tint-strong: var(--color-cat-video-tint-strong); }
+[data-cat="data"] { --color-cat: var(--color-cat-data); --color-cat-tint: var(--color-cat-data-tint); --color-cat-tint-strong: var(--color-cat-data-tint-strong); }
+
+/* Press-slab tokens derived from --color-cat. Re-declared on every [data-cat] element so they pick up that element's category
+   (a var() inside a custom property is resolved where the property is declared, then inherited as a fixed value). */
+:root, [data-cat] {
+  /* primary button sits on a pastel slab in the page's category colour */
+  --press-shadow-color: var(--color-cat);
+  --shadow-press: 3px 3px 0 0 var(--press-shadow-color);
+  --shadow-press-hover: 4px 4px 0 0 var(--press-shadow-color);
+  --shadow-press-none: 0 0 0 0 var(--press-shadow-color); /* interpolatable "no shadow" */
+}
+
+/* ---- reference recipes (tokens in use) ---- */
+
+/* Focus ring: crisp outline everywhere, on :focus-visible only. */
+:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: var(--focus-ring-offset);
+}
+/* Elements sitting ON a pastel fill (selected chip, cat-filled row) get the on-cat ring. */
+.on-cat:focus-visible, .on-cat :focus-visible { outline-color: var(--color-focus-on-cat); }
+
+/* Soft surface: cards, panels, secondary buttons. */
+.u-soft {
+  background: var(--color-surface);
+  border: var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  transition:
+    transform var(--dur-fast) var(--ease),
+    box-shadow var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease);
+}
+.u-soft:is(a, button):hover {
+  transform: translateY(var(--hover-lift));
+  box-shadow: var(--shadow-md);
+  border-color: var(--color-line-strong);
+}
+.u-soft:is(a, button):active { transform: translateY(0); box-shadow: var(--shadow-xs); }
+
+/* Hard-offset touch 1: the primary button presses into its pastel slab. */
+.u-press {
+  background: var(--color-ink);
+  color: var(--color-bg);
+  border: var(--border-width) solid var(--color-ink);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-press);
+  transition:
+    transform var(--dur-fast) var(--ease),
+    box-shadow var(--dur-fast) var(--ease);
+}
+.u-press:hover:not(:disabled) {
+  transform: translate(-1px, -1px);
+  box-shadow: var(--shadow-press-hover);
+}
+.u-press:active:not(:disabled) {
+  transform: translate(var(--press-offset), var(--press-offset));
+  box-shadow: var(--shadow-press-none);
+  transition-duration: var(--dur-press);
+}
+.u-press:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: var(--shadow-press-none); }
+
+/* Hard-offset touch 2: keycaps. */
+kbd, .u-kbd {
+  font: var(--weight-medium) var(--text-2xs) / 1 var(--font-mono);
+  padding: 0.2em 0.45em;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  border: var(--border-width) solid var(--color-control);
+  border-radius: var(--radius-xs);
+  box-shadow: var(--shadow-kbd);
+}
+
+/* Hard-offset touch 3: fields get the ring as a hard offset shadow instead of an outline. */
+.u-field {
+  background: var(--color-field);
+  border: var(--border-control);
+  border-radius: var(--radius-sm);
+  transition: box-shadow var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
+}
+.u-field:focus-visible {
+  outline: none;
+  border-color: var(--color-focus);
+  box-shadow: var(--shadow-focus-field);
+}
+
+/* Display titles: big and heavy. */
+.u-display {
+  font-family: var(--font-display);
+  font-weight: var(--weight-display);
+  font-size: var(--text-display);
+  line-height: var(--leading-display);
+  letter-spacing: var(--tracking-display);
+  font-optical-sizing: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  /* No movement; the press stays visible because the shadow still collapses. */
+  .u-soft:is(a, button):hover, .u-soft:is(a, button):active,
+  .u-press:hover:not(:disabled), .u-press:active:not(:disabled) { transform: none; }
+}

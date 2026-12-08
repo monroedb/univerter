@@ -1,0 +1,20 @@
+[
+  {
+    "id": "0007",
+    "product": "Kaffee",
+    "price": "3,50",
+    "qty": 2
+  },
+  {
+    "id": "0008",
+    "product": "Tee; grün",
+    "price": "2,10",
+    "qty": 10
+  },
+  {
+    "id": "0009",
+    "product": "Müsli",
+    "price": "4",
+    "qty": 1
+  }
+]

@@ -1,0 +1,30 @@
+{
+  "name": "@univerter/ui",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Univerter design system: soft tactile tokens and Svelte 5 components (see docs/DECISIONS.md D8).",
+  "svelte": "./src/index.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "svelte": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./styles.css": "./src/styles/index.css",
+    "./tokens.css": "./src/styles/tokens.css",
+    "./components/*": "./src/components/*"
+  },
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "peerDependencies": {
+    "svelte": "^5.59.1"
+  },
+  "dependencies": {
+    "@fontsource-variable/bricolage-grotesque": "5.3.0",
+    "@fontsource/ibm-plex-mono": "5.3.0",
+    "@lucide/svelte": "1.78.0",
+    "@univerter/core": "*"
+  }
+}

@@ -1,0 +1,22 @@
+node_modules/
+.DS_Store
+dist/
+build/
+.svelte-kit/
+coverage/
+playwright-report/
+test-results/
+*.log
+# Scorer output from engine runs
+fixtures/pdf/out/
+
+# Engine runtime assets copied from node_modules by apps/web/scripts/copy-engine-assets.mjs
+apps/web/static/engines/
+# Your own test files (PDF, PPTX, HEIC, MOV, XLSX, DOCX, ...): drop them in fixtures/<category>/local/. Tests pick them up;
+# git never does. Private references for the scorer (<name>.cloudconvert.md) go there too.
+fixtures/**/local/
+# Your private tests next to the public ones (e.g. src/lectures.private.node.test.ts, tests/x.private.prod.spec.ts):
+# the runners pick them up, git never does.
+*.private.*
+# Vitest browser-mode attachments and failure screenshots
+.vitest/

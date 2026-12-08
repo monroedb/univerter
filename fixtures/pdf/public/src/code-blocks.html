@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>code-blocks</title>
+<style>
+@page { size: Letter; margin: 0.9in; }
+html { font-family: "Times New Roman", Times, serif; font-size: 11pt; line-height: 1.35; }
+body { margin: 0; }
+h1 { font: bold 22pt Helvetica, Arial, sans-serif; margin: 0 0 10pt; }
+h2 { font: bold 14pt Helvetica, Arial, sans-serif; margin: 14pt 0 5pt; }
+h3 { font: bold 12pt Helvetica, Arial, sans-serif; margin: 10pt 0 4pt; }
+p { margin: 0 0 7pt; }
+sup { font-size: 70%; line-height: 0; }
+code, pre { font-family: "Courier New", Courier, monospace; font-size: 9.5pt; }
+pre { background: #f3f3f3; padding: 6pt; margin: 6pt 0 8pt; white-space: pre; }
+table { border-collapse: collapse; margin: 8pt 0 12pt; font-family: Helvetica, Arial, sans-serif; font-size: 10pt; }
+th, td { border: 1px solid #444; padding: 4pt 9pt; text-align: left; }
+th { background: #e8e8e8; }
+a { color: #0645ad; }
+</style></head>
+<body>
+<h1>Using the Report Script</h1>
+<p>The script reads a CSV file and prints a summary. Run it with <code>python report.py data.csv</code> and redirect the output if you want to keep it.</p>
+<h2>The script</h2>
+<pre><code>import csv
+import sys
+
+def total(path):
+    with open(path) as f:
+        rows = csv.DictReader(f)
+        return sum(float(r["amount"]) for r in rows)
+
+if __name__ == "__main__":
+    print("Total:", total(sys.argv[1]))</code></pre>
+<h2>Installing</h2>
+<p>Create a virtual environment first, then install the dependencies:</p>
+<pre><code>python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt</code></pre>
+<p>If the install fails, check that your Python version is 3.9 or newer.</p>
+</body></html>

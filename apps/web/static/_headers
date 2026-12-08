@@ -1,0 +1,36 @@
+# Response headers for Cloudflare Pages / Netlify (docs/DECISIONS.md D5).
+# Rules that match the same path are combined; two Content-Security-Policy headers are both enforced.
+
+/*
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Embedder-Policy: require-corp
+  Cross-Origin-Resource-Policy: same-origin
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()
+  Content-Security-Policy: frame-ancestors 'none'
+
+# JS chunks and worker scripts carry their own strict policy (a worker's CSP comes from its script response).
+/_app/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'
+
+/_app/immutable/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Engine assets (WASM, nested workers, cmaps, fonts, models) copied from node_modules. Not content-hashed, so they
+# revalidate; the service worker caches them on first use. Nested worker scripts here get the strict policy too.
+/engines/*
+  Cache-Control: public, max-age=0, must-revalidate
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'
+
+# Service worker script (added by A2): always revalidated so a new deploy's worker is picked up; strict CSP of its own.
+/service-worker.js
+  Cache-Control: no-cache
+  Content-Security-Policy: default-src 'self'; script-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'
+
+# Web app manifest and icons (added by A2).
+/manifest.webmanifest
+  Content-Type: application/manifest+json
+  Cache-Control: public, max-age=3600
+/icons/*
+  Cache-Control: public, max-age=86400

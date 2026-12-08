@@ -1,0 +1,22 @@
+{
+  "name": "@univerter/engine-av",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./specs": "./src/specs.ts"
+  },
+  "dependencies": {
+    "@mediabunny/aac-encoder": "1.66.3",
+    "@mediabunny/flac-encoder": "1.66.3",
+    "@mediabunny/mp3-encoder": "1.66.3",
+    "@univerter/core": "*",
+    "gifenc": "^1.0.3",
+    "mediabunny": "1.66.3"
+  },
+  "scripts": {
+    "check": "tsc -p tsconfig.json",
+    "test": "vitest run --passWithNoTests"
+  },
+  "sideEffects": false
+}

@@ -1,0 +1,4 @@
+[
+  { "from": "libheif-js/libheif-wasm/LICENSE", "to": "image/libheif/LICENSE" },
+  { "from": "libheif-js/README.md", "to": "image/libheif/README.md" }
+]

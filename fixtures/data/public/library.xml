@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A small library catalogue -->
+<library name="Central" founded="1901">
+  <book id="b1" lang="en">
+    <title>The Left Hand of Darkness</title>
+    <author>Ursula K. Le Guin</author>
+    <year>1969</year>
+    <isbn>0441478123</isbn>
+  </book>
+  <book id="b2" lang="fr">
+    <title>L'Étranger</title>
+    <author>Albert Camus</author>
+    <year>1942</year>
+    <isbn>00012345</isbn>
+    <note><![CDATA[Contains <angle> brackets & ampersands]]></note>
+  </book>
+  <book id="b3" lang="en">
+    <title edition="2">Dune</title>
+    <author>Frank Herbert</author>
+    <year>1965</year>
+  </book>
+</library>

@@ -1,0 +1,22 @@
+[
+  {"from": "pdfjs-dist/build/pdf.worker.min.mjs", "to": "pdfjs/pdf.worker.min.mjs"},
+  {"from": "pdfjs-dist/cmaps", "to": "pdfjs/cmaps"},
+  {"from": "pdfjs-dist/standard_fonts", "to": "pdfjs/standard_fonts"},
+  {"from": "pdfjs-dist/wasm", "to": "pdfjs/wasm"},
+  {"from": "pdfjs-dist/iccs", "to": "pdfjs/iccs"},
+  {"from": "pdfjs-dist/LICENSE", "to": "pdfjs/LICENSE"},
+  {"from": "tesseract.js/dist/worker.min.js", "to": "tesseract/worker.min.js"},
+  {"from": "tesseract.js/LICENSE.md", "to": "tesseract/LICENSE.md"},
+  {"from": "tesseract.js/dist/worker.min.js.LICENSE.txt", "to": "tesseract/worker.min.js.LICENSE.txt"},
+  {"from": "tesseract.js-core/tesseract-core-lstm.wasm.js", "to": "tesseract/core/tesseract-core-lstm.wasm.js"},
+  {"from": "tesseract.js-core/tesseract-core-simd-lstm.wasm.js", "to": "tesseract/core/tesseract-core-simd-lstm.wasm.js"},
+  {"from": "tesseract.js-core/tesseract-core-relaxedsimd-lstm.wasm.js", "to": "tesseract/core/tesseract-core-relaxedsimd-lstm.wasm.js"},
+  {"from": "tesseract.js-core/LICENSE", "to": "tesseract/core/LICENSE"},
+  {"from": "@tesseract.js-data/eng/4.0.0_best_int/eng.traineddata.gz", "to": "tesseract/lang/eng.traineddata.gz"},
+  {"from": "@tesseract.js-data/fra/4.0.0_best_int/fra.traineddata.gz", "to": "tesseract/lang/fra.traineddata.gz"},
+  {"from": "@tesseract.js-data/deu/4.0.0_best_int/deu.traineddata.gz", "to": "tesseract/lang/deu.traineddata.gz"},
+  {"from": "@tesseract.js-data/spa/4.0.0_best_int/spa.traineddata.gz", "to": "tesseract/lang/spa.traineddata.gz"},
+  {"from": "@tesseract.js-data/ita/4.0.0_best_int/ita.traineddata.gz", "to": "tesseract/lang/ita.traineddata.gz"},
+  {"from": "@tesseract.js-data/por/4.0.0_best_int/por.traineddata.gz", "to": "tesseract/lang/por.traineddata.gz"},
+  {"from": "@tesseract.js-data/nld/4.0.0_best_int/nld.traineddata.gz", "to": "tesseract/lang/nld.traineddata.gz"}
+]

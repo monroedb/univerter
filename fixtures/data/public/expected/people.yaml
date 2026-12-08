@@ -1,0 +1,28 @@
+- id: "00123"
+  name: Ana Souza
+  city: São Paulo
+  score: 91.5
+  active: true
+  joined: "2024-03-01"
+  notes: "Says \"hi\", often"
+- id: "00456"
+  name: Bjørn Ek
+  city: Oslo
+  score: 78
+  active: false
+  joined: "2023-11-15"
+  notes: "Line one\nline two"
+- id: "1001"
+  name: Chen Wei
+  city: 北京
+  score: 100
+  active: true
+  joined: "2022-01-09"
+  notes: ""
+- id: "1002"
+  name: "Dara O'Neil"
+  city: "Cork, IE"
+  score: 1.5
+  active: true
+  joined: "2021-07-30"
+  notes: "+353 21 000 0000"

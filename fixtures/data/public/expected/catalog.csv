@@ -1,0 +1,4 @@
+sku,title,price,tags,stock.eu,stock.us,discontinued
+A-001,Linen shirt,39.9,"[""linen"",""summer""]",12,0,
+A-002,Wool socks,9,[],140,75,true
+00300,Gift card & wrap,,"[""gift""]",1,1,

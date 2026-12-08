@@ -1,0 +1,11 @@
+Symbols and Scripts
+
+- Variance: σ^2 = 0.04
+- Beta β and alpha α are Greek.
+- Check ✓ done, then → next.
+- An unknown glyph leaves nothing behind.
+- Sum: ∑_(i=1)^n X_i
+- Fraction: PV = FV / (1+r)^n
+- Root: σ = √0.04
+
+σ^2 = 0.04

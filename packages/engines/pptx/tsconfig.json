@@ -1,0 +1,5 @@
+{
+  "extends": "../../../tsconfig.base.json",
+  "include": ["src", "../pdf-md/src/env.d.ts", "../pdf-md/src/tesseract-esm.d.ts"],
+  "exclude": ["src/**/*.node.test.ts", "src/decode-node.ts"]
+}

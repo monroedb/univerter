@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<catalog>
+  <name>Spring range</name>
+  <updated>2024-04-02</updated>
+  <products>
+    <sku>A-001</sku>
+    <title>Linen shirt</title>
+    <price>39.9</price>
+    <tags>linen</tags>
+    <tags>summer</tags>
+    <stock>
+      <eu>12</eu>
+      <us>0</us>
+    </stock>
+  </products>
+  <products>
+    <sku>A-002</sku>
+    <title>Wool socks</title>
+    <price>9</price>
+    <stock>
+      <eu>140</eu>
+      <us>75</us>
+    </stock>
+    <discontinued>true</discontinued>
+  </products>
+  <products>
+    <sku>00300</sku>
+    <title>Gift card &amp; wrap</title>
+    <price/>
+    <tags>gift</tags>
+    <stock>
+      <eu>1</eu>
+      <us>1</us>
+    </stock>
+  </products>
+</catalog>

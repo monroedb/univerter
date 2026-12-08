@@ -1,0 +1,5 @@
+# Cloudflare Pages (docs/deploy.md): `npm ci && npm run build && npx wrangler pages deploy`; dashboard build command `npm ci && npm run build`.
+# Response headers come from apps/web/static/_headers (copied into the build).
+name = "univerter"
+pages_build_output_dir = "apps/web/build"
+compatibility_date = "2026-11-01"

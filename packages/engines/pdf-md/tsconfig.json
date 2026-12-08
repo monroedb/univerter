@@ -1,0 +1,11 @@
+{
+  "extends": "../../../tsconfig.base.json",
+  "include": [
+    "src"
+  ],
+  "exclude": [
+    "src/**/*.node.test.ts",
+    "src/ocr-node.ts",
+    "src/render-node.ts"
+  ]
+}

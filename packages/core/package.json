@@ -1,0 +1,20 @@
+{
+  "name": "@univerter/core",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "UI-free, engine-agnostic contracts: converter specs, registry, options, errors, naming, executors (worker pool).",
+  "exports": {
+    ".": "./src/index.ts",
+    "./worker-runtime": "./src/worker-runtime.ts",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "check": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "comlink": "^4.4.2"
+  },
+  "sideEffects": false
+}

@@ -1,0 +1,25 @@
+# Service configuration
+service:
+  name: univerter-demo
+  port: 8080
+  debug: false
+  zip: "01234"
+  ratio: 0.75
+owners:
+  - name: Ana
+    email: ana@example.com
+  - name: Bjørn
+    email: bjorn@example.com
+defaults: &defaults
+  retries: 3
+  timeout: 30
+jobs:
+  - id: nightly
+    <<: *defaults
+    cron: "0 2 * * *"
+  - id: hourly
+    retries: 1
+    cron: "0 * * * *"
+description: |
+  Multi-line text
+  kept as is.

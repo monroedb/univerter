@@ -1,0 +1,35 @@
+{
+  "library": {
+    "@name": "Central",
+    "@founded": 1901,
+    "book": [
+      {
+        "@id": "b1",
+        "@lang": "en",
+        "title": "The Left Hand of Darkness",
+        "author": "Ursula K. Le Guin",
+        "year": 1969,
+        "isbn": "0441478123"
+      },
+      {
+        "@id": "b2",
+        "@lang": "fr",
+        "title": "L'Étranger",
+        "author": "Albert Camus",
+        "year": 1942,
+        "isbn": "00012345",
+        "note": "Contains <angle> brackets & ampersands"
+      },
+      {
+        "@id": "b3",
+        "@lang": "en",
+        "title": {
+          "@edition": 2,
+          "#text": "Dune"
+        },
+        "author": "Frank Herbert",
+        "year": 1965
+      }
+    ]
+  }
+}

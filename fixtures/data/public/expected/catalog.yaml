@@ -1,0 +1,29 @@
+catalog:
+  name: Spring range
+  updated: "2024-04-02"
+  products:
+    - sku: A-001
+      title: Linen shirt
+      price: 39.9
+      tags:
+        - linen
+        - summer
+      stock:
+        eu: 12
+        us: 0
+    - sku: A-002
+      title: Wool socks
+      price: 9
+      tags: []
+      stock:
+        eu: 140
+        us: 75
+      discontinued: true
+    - sku: "00300"
+      title: Gift card & wrap
+      price: null
+      tags:
+        - gift
+      stock:
+        eu: 1
+        us: 1

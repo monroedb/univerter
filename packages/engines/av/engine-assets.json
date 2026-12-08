@@ -1,0 +1,9 @@
+[
+  { "from": "@mediabunny/mp3-encoder/licenses/lame", "to": "av/licenses/lame" },
+  { "from": "@mediabunny/mp3-encoder/README.md", "to": "av/licenses/lame/README-mediabunny-mp3-encoder.md" },
+  { "from": "@mediabunny/aac-encoder/licenses/ffmpeg", "to": "av/licenses/ffmpeg" },
+  { "from": "@mediabunny/aac-encoder/README.md", "to": "av/licenses/ffmpeg/README-mediabunny-aac-encoder.md" },
+  { "from": "@mediabunny/flac-encoder/licenses/libflac", "to": "av/licenses/libflac" },
+  { "from": "@mediabunny/flac-encoder/README.md", "to": "av/licenses/libflac/README-mediabunny-flac-encoder.md" },
+  { "from": "mediabunny/LICENSE", "to": "av/licenses/mediabunny/LICENSE" }
+]
