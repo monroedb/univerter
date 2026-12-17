@@ -1,5 +1,7 @@
 import adapter from '@sveltejs/adapter-static';
 import { sveltekit } from '@sveltejs/kit/vite';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 
 // Cross-origin isolation (docs/DECISIONS.md D5). Everything is same-origin, so require-corp costs nothing and
@@ -15,8 +17,20 @@ const isolationHeaders = {
 // `__UNIVERTER_DESKTOP__` branches; in the website build that constant is false and those branches are removed.
 const desktop = process.env.UNIVERTER_TARGET === 'desktop';
 
+// The sitemap's <lastmod>: the date of the last commit that changed the website or its engines (YYYY-MM-DD), or
+// today's date when git isn't available.
+function siteUpdated(): string {
+	try {
+		const date = execFileSync('git', ['log', '-1', '--format=%cs', '--', '.', '../../packages'], { cwd: fileURLToPath(new URL('.', import.meta.url)), encoding: 'utf8' }).trim();
+		if (/^\d{4}-\d{2}-\d{2}$/.test(date)) return date;
+	} catch {
+		// no git: fall through
+	}
+	return new Date().toISOString().slice(0, 10);
+}
+
 export default defineConfig({
-	define: { __UNIVERTER_DESKTOP__: JSON.stringify(desktop) },
+	define: { __UNIVERTER_DESKTOP__: JSON.stringify(desktop), __SITE_UPDATED__: JSON.stringify(siteUpdated()) },
 	plugins: [
 		sveltekit({
 			compilerOptions: {

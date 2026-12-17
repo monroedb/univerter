@@ -8,7 +8,9 @@
 	import Download from '@lucide/svelte/icons/download';
 	import { Button } from '@univerter/ui';
 	import GitHubMark from '#lib/brand/GitHubMark.svelte';
+	import JsonLd from '#lib/shell/JsonLd.svelte';
 	import Seo from '#lib/shell/Seo.svelte';
+	import { macAppData } from '#lib/structured-data.js';
 	import { DESKTOP_AVAILABLE, DESKTOP_DMG_URL, DESKTOP_SOURCE_URL, DONATE_URL } from '#lib/site.js';
 </script>
 
@@ -17,6 +19,7 @@
 	description="The free, private file converter as a Mac app. Converts on your Mac, never uploads. macOS 14 or newer, Apple Silicon and Intel."
 	path="/download/"
 />
+{#if DESKTOP_AVAILABLE}<JsonLd data={macAppData()} />{/if}
 
 <article class="page">
 	<header class="hero">

@@ -153,8 +153,33 @@ test('sitemap lists home, categories, privacy, download and every tool page, but
 		tools += hrefs.length;
 	}
 	expect(locs.length).toBe(tools + 8); // + home, 5 categories, privacy, download
+	// Every entry carries a <lastmod> date.
+	expect([...xml.matchAll(/<url><loc>[^<]+<\/loc><lastmod>\d{4}-\d{2}-\d{2}<\/lastmod><\/url>/g)].length).toBe(locs.length);
 	const robots = await (await request.get('/robots.txt')).text();
 	expect(robots).toContain(`Sitemap: ${SITE_URL}/sitemap.xml`);
+	expect(robots).toContain('User-agent: *\nAllow: /');
 	const design = await (await request.get('/design')).text();
 	expect(design).toContain('name="robots" content="noindex"');
+	// llms.txt links the categories and only pages that are in the sitemap.
+	const llms = await (await request.get('/llms.txt')).text();
+	expect(llms.startsWith('# Univerter\n')).toBe(true);
+	const linked = [...llms.matchAll(/\]\((https:\/\/univerter\.app[^)]+)\)/g)].map((m) => new URL(m[1]!).pathname).filter((p) => p !== '/sitemap.xml');
+	expect(linked.length).toBeGreaterThan(20);
+	for (const p of linked) expect(locs).toContain(p);
+});
+
+test('structured data: JSON-LD blocks that parse and match the page', async ({ request }) => {
+	const types = async (path: string) => {
+		const html = await (await request.get(path)).text();
+		return [...html.matchAll(/<script type="application\/ld\+json">([^<]*)<\/script>/g)].flatMap((m) => (JSON.parse(m[1]!)['@graph'] as { '@type': string }[]).map((n) => n['@type']));
+	};
+	expect(await types('/')).toEqual(['Organization', 'WebSite', 'WebApplication']);
+	expect(await types('/convert/heic-to-jpg/')).toEqual(['WebApplication', 'BreadcrumbList']);
+	expect(await types('/download/')).toEqual(['SoftwareApplication']);
+	expect(await types('/privacy/')).toEqual([]);
+	// The pair's description is the short answer shown under the heading.
+	const html = await (await request.get('/convert/heic-to-jpg/')).text();
+	const app = JSON.parse(html.match(/<script type="application\/ld\+json">([^<]*)<\/script>/)![1]!)['@graph'][0];
+	expect(app.description).toMatch(/^Univerter converts HEIC photos from an iPhone to JPG for free in your browser/);
+	expect(html.replace(/<[^>]+>/g, '')).toContain(app.description);
 });

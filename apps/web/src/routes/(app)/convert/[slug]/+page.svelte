@@ -1,6 +1,6 @@
 <!--
   A tool page (/convert/<from>-to-<to>/): the pair's heading and description, support in this browser up front, the
-  batch drop zone and queue (shared with every other page; files added here default to this converter when it can
+  short answer (lib/summary.ts), the batch drop zone and queue (shared with every other page; files added here default to this converter when it can
   take them), its options, a short "how it works / is it private" block and related conversions.
 -->
 <script lang="ts">
@@ -11,7 +11,10 @@
 	import { Icon, OnDeviceBadge, Spinner } from '@univerter/ui';
 	import BatchPanel from '#lib/batch/BatchPanel.svelte';
 	import RouteLinks from '#lib/RouteLinks.svelte';
+	import JsonLd from '#lib/shell/JsonLd.svelte';
 	import Seo from '#lib/shell/Seo.svelte';
+	import { routeData } from '#lib/structured-data.js';
+	import { SUMMARY_FOLDER, SUMMARY_MAC, routeSummary, routeSummaryBody } from '#lib/summary.js';
 	import { categoryHref, categoryInfo, chip, relatedRoutes, routeDescription, toolHref } from '#lib/catalog.js';
 	import { registry } from '#lib/registry.js';
 	import type { PageProps } from './$types';
@@ -23,6 +26,7 @@
 	const to = $derived(FORMATS[route.to]);
 	const cat = $derived(categoryInfo(route.category));
 	const related = $derived(relatedRoutes(route));
+	const summary = $derived(routeSummary(route));
 	const accept = $derived(from.extensions.map((e) => `.${e}`).join(','));
 
 	// Support in this browser, from the converter's cheap feature check (no file needed).
@@ -42,6 +46,7 @@
 </script>
 
 <Seo title="{route.title} converter, free and private" description={routeDescription(route, spec)} path={toolHref(route.slug)} />
+<JsonLd data={routeData(route, summary)} />
 
 <div class="page">
 	<nav class="crumbs" aria-label="Breadcrumb">
@@ -59,7 +64,7 @@
 		{#snippet hero()}
 			<div class="intro">
 				<h1 class="title">{route.title}</h1>
-				<p class="u-lead">{spec.description}</p>
+				<p class="u-lead">{routeSummaryBody(route)} {SUMMARY_FOLDER} <a href="/download/">{SUMMARY_MAC}</a>.</p>
 				<div class="status">
 					{#if support === 'checking'}
 						<p class="st muted" role="status"><Spinner size={14} />Checking this browser…</p>
@@ -140,7 +145,7 @@
 	}
 	.intro .u-lead {
 		margin: 0;
-		max-width: 60ch;
+		max-width: 68ch;
 	}
 	.status {
 		display: flex;

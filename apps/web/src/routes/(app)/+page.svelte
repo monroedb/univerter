@@ -6,7 +6,9 @@
 	import BatchPanel from '#lib/batch/BatchPanel.svelte';
 	import CategoryCards from '#lib/CategoryCards.svelte';
 	import RouteLinks from '#lib/RouteLinks.svelte';
+	import JsonLd from '#lib/shell/JsonLd.svelte';
 	import Seo from '#lib/shell/Seo.svelte';
+	import { homeData } from '#lib/structured-data.js';
 	import { popularRoutes } from '#lib/catalog.js';
 
 	const popular = popularRoutes();
@@ -17,6 +19,7 @@
 	description="Free, fast, private file converter. Drop a whole folder of PDFs, images, audio, video or data files and convert them in your browser. Nothing is uploaded."
 	path="/"
 />
+<JsonLd data={homeData()} />
 
 <div class="page">
 	<BatchPanel>
