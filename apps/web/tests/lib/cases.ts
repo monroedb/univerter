@@ -119,9 +119,7 @@ export const EXTRA_CASES: readonly Case[] = [
 	extra('mov-to-mp4', 'HEVC iPhone video', 'video/public/hevc-aac-720p-iphone-like.mov', { variant: 'hevc' }),
 	extra('mov-to-webm', 'portrait (90° rotation)', 'video/public/portrait-rotated-90.mov', { variant: 'portrait' }),
 	extra('mp4-to-mp3', 'video without sound', 'video/public/no-audio-240p.mp4', { mustFail: /no sound/i }),
-	// mediabunny 1.66.3 (pinned until Dec 10, docs/DECISIONS.md known issues) reads this truncated MP4 as having no video
-	// track; with 1.66.5 restore /damaged|can't be read|corrupt/i.
-	extra('mp4-to-webm', 'damaged', 'video/public/damaged-truncated.mp4', { mustFail: /no video track/i }),
+	extra('mp4-to-webm', 'damaged', 'video/public/damaged-truncated.mp4', { mustFail: /damaged|can't be read|corrupt/i }),
 	extra('flac-to-mp3', 'damaged', 'audio/public/damaged-truncated.flac', { mustFail: /damaged|can't be read|corrupt/i }),
 	extra('png-to-jpg', 'damaged (truncated)', 'images/public/damaged-truncated.png', { mustFail: /damaged|can't be read|corrupt/i }),
 	extra('jpg-to-png', 'damaged (noise)', 'images/public/damaged.jpg', { mustFail: /damaged|can't be read|corrupt/i }),

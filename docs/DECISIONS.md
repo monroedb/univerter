@@ -334,11 +334,6 @@ byte-identical, and any change to shared code must keep both engines' tests pass
   its install), and workers created earlier stay outside it. Fix idea: when control arrives (`controllerchange`),
   replace idle conversion workers and re-fetch through the cache the engine files already used; add a first-visit
   offline e2e test.
-- **Damaged MP4 message:** mediabunny and its encoders are pinned to 1.66.3 (the 14-day rule), which reads a
-  truncated MP4 as having no track, so the row says "This file has no video track." (or "This video has no sound."
-  for MP3) instead of "This file looks damaged or incomplete." The file still fails cleanly. Upgrading to 1.66.5 fixes
-  it: then restore the `corrupt-input` expectation in `packages/engines/av/src/engine.browser.test.ts` and the damaged
-  MP4 case in `apps/web/tests/lib/cases.ts`.
 - **Cosmetic Markdown differences** (the scorer ignores them, output renders the same): code fences carry no language
   tag (`code-blocks`); italics written `_x_` not `*x*`; table header cells bold with a `| --- |` separator
   (`table-and-lists`); nested bullets indented 2/4 spaces, not 3/6. Optional.

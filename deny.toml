@@ -1,5 +1,5 @@
 # cargo-deny policy for the desktop app's Rust crates (docs/desktop.md, "Supply chain"; D11 for the npm side).
-#   cd apps/desktop/src-tauri && cargo deny --manifest-path Cargo.toml check --config ../../../deny.toml
+#   cd apps/desktop/src-tauri && cargo deny --config ../../../deny.toml check
 # The 14-day rule is checked separately: node scripts/check-crates.mjs
 
 [graph]
@@ -11,9 +11,12 @@ all-features = true
 # RustSec advisories (the database is fetched from GitHub when the check runs; crate names only).
 yanked = "deny"
 ignore = [
-	# Every pin-project-lite release before 0.2.19 was yanked on 2026-12-02 (a soundness fix: the macro now rejects some
-	# invalid code; code that compiles is unaffected). 0.2.19 is under 14 days old, so 0.2.16 stays until 2026-12-16.
-	{ crate = "pin-project-lite@0.2.16", reason = "14-day rule; move to 0.2.19 on or after 2026-12-16" },
+	# serde, serde_core and serde_derive 1.0.229 were yanked on 2026-12-08 (rust-version metadata out of sync between
+	# serde and serde_derive; no code or security change). 1.0.230 (2026-12-08) is under 14 days old: move to it on or
+	# after 2026-12-23.
+	{ crate = "serde@1.0.229", reason = "14-day rule; move to 1.0.230 on or after 2026-12-23 (yanked for metadata only)" },
+	{ crate = "serde_core@1.0.229", reason = "14-day rule; move to 1.0.230 on or after 2026-12-23 (yanked for metadata only)" },
+	{ crate = "serde_derive@1.0.229", reason = "14-day rule; move to 1.0.230 on or after 2026-12-23 (yanked for metadata only)" },
 	# serde_json advisories published 2026-12-06; fixed only in 1.0.157 (2026-12-07), under 14 days old. The app parses
 	# JSON only from its own page and its own config; data from users' files (names, paths) only ever arrives as escaped
 # string values, never as object keys, which both bugs need (test: files.rs, hostile_file_names_stay_string_values).

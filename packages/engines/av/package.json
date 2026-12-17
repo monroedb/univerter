@@ -7,12 +7,12 @@
     "./specs": "./src/specs.ts"
   },
   "dependencies": {
-    "@mediabunny/aac-encoder": "1.66.3",
-    "@mediabunny/flac-encoder": "1.66.3",
-    "@mediabunny/mp3-encoder": "1.66.3",
+    "@mediabunny/aac-encoder": "1.66.5",
+    "@mediabunny/flac-encoder": "1.66.5",
+    "@mediabunny/mp3-encoder": "1.66.5",
     "@univerter/core": "*",
     "gifenc": "^1.0.3",
-    "mediabunny": "1.66.3"
+    "mediabunny": "1.66.5"
   },
   "scripts": {
     "check": "tsc -p tsconfig.json",

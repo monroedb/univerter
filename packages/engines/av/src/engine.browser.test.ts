@@ -344,7 +344,7 @@ describe('video → MP3', () => {
 });
 
 describe('errors', () => {
-	it('truncated MP4 → a readable error (a misleading one with mediabunny 1.66.3, see the comment)', async () => {
+	it('truncated MP4 → corrupt-input, "damaged or incomplete"', async () => {
 		for (const id of ['video-to-mp4', 'video-to-webm', 'video-to-gif', 'video-to-mp3']) {
 			const s = spec(id);
 			const engine = await s.engine();
@@ -353,11 +353,8 @@ describe('errors', () => {
 			expect(support.kind).toBe('unsupported');
 			const err = (await engine.convert(file, defaultOptions(s.options), ctx()).catch((e) => e)) as ConversionError;
 			expect(err).toBeInstanceOf(ConversionError);
-			// mediabunny 1.66.3 (pinned until Dec 10, docs/DECISIONS.md known issues) reads a truncated MP4 as having no
-			// track; 1.66.5 reports it as damaged. With 1.66.5, restore: code 'corrupt-input', message
-			// "This file looks damaged or incomplete."
-			expect(err.code).toBe('unsupported-input');
-			expect(err.message).toBe(id === 'video-to-mp3' ? 'This video has no sound.' : 'This file has no video track.');
+			expect(err.code, id).toBe('corrupt-input');
+			expect(err.message, id).toBe('This file looks damaged or incomplete.');
 		}
 	});
 
