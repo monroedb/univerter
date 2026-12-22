@@ -313,6 +313,16 @@ export class BatchQueue {
 		this.#changed();
 	}
 
+	/**
+	 * Change the target remembered for `format` (files added later) without touching rows already in the queue, and
+	 * without calling `onDefaultTargetChange` (the caller stored it). `undefined` forgets it, so `defaultTarget` (or the
+	 * first converter) applies again.
+	 */
+	rememberTarget(format: FormatId, converterId: string | undefined): void {
+		if (converterId === undefined) this.#defaults.delete(format);
+		else if (this.#registry.convertersFor(format).some((s) => s.id === converterId)) this.#defaults.set(format, converterId);
+	}
+
 	/** Current (resolved) options for a converter. */
 	optionsFor(converterId: string): OptionValues {
 		let values = this.#options.get(converterId);

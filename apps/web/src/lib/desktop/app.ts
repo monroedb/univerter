@@ -15,7 +15,7 @@ export function appInvoke<T = void>(cmd: string, args?: Record<string, unknown>)
 
 /**
  * Tell the app the page's theme now, and again whenever a person changes it here: the app (title bars, alerts) follows
- * it, and its other windows apply the stored value. Returns the stop function.
+ * it. Returns the stop function.
  */
 export function followThemeInApp(): () => void {
 	const tell = (theme: ThemePreference) => void appInvoke('set_app_theme', { theme }).catch(() => {});

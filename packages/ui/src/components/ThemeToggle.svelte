@@ -1,14 +1,14 @@
 <!--
   ThemeToggle: System / Light / Dark as a radio group (native radios, so arrow keys work). Writes
-  localStorage['univerter:theme'] and <html data-theme>; "System" removes both. Follows changes made in another tab or
-  another window of the Mac app. Compact = icons only (labels stay
+  localStorage['univerter:theme'] and <html data-theme>; "System" removes both. Follows changes made by another toggle
+  on the page or in another tab. Compact = icons only (labels stay
   accessible).
 -->
 <script lang="ts">
 	import Monitor from '@lucide/svelte/icons/monitor';
 	import Sun from '@lucide/svelte/icons/sun';
 	import Moon from '@lucide/svelte/icons/moon';
-	import { getThemePreference, setThemePreference, watchThemePreference, type ThemePreference } from '../lib/theme.js';
+	import { getThemePreference, setThemePreference, THEME_CHANGE_EVENT, watchThemePreference, type ThemePreference } from '../lib/theme.js';
 	import Icon from './Icon.svelte';
 
 	interface Props {
@@ -26,8 +26,14 @@
 
 	$effect(() => {
 		value = getThemePreference();
-		// another tab, or another window of the Mac app, changed it
-		return watchThemePreference((pref) => (value = pref));
+		// another toggle on this page (the top bar's and Settings') or another tab
+		const onChange = (e: Event) => (value = (e as CustomEvent<ThemePreference>).detail);
+		window.addEventListener(THEME_CHANGE_EVENT, onChange);
+		const stop = watchThemePreference((pref) => (value = pref));
+		return () => {
+			window.removeEventListener(THEME_CHANGE_EVENT, onChange);
+			stop();
+		};
 	});
 
 	function pick(v: ThemePreference) {

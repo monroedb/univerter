@@ -46,7 +46,7 @@
 			class="u-field sel"
 			bind:value
 			onchange={() => onvaluechange?.(value)}
-			aria-describedby={hint ? `${selectId}-hint` : undefined}
+			aria-describedby={hint ? `${selectId}-hint` : rest['aria-describedby']}
 		>
 			{#if placeholder}<option value="" disabled>{placeholder}</option>{/if}
 			{#each options as o (o.value)}

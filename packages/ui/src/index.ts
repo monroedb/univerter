@@ -55,7 +55,7 @@ export {
 	watchThemePreference,
 	THEME_CHANGE_EVENT,
 	THEME_STORAGE_KEY,
-	THEME_SYNC_EVENT,
 	type ThemePreference
 } from './lib/theme.js';
 export { isApplePlatform } from './lib/platform.js';
+export { wrapTab } from './lib/focus.js';

@@ -203,6 +203,7 @@ fn main() {
 		opened::source_folder,
 		settings::settings_get,
 		settings::settings_set_auto_updates,
+		settings::settings_check_updates,
 		settings::set_app_theme,
 	]);
 
@@ -227,6 +228,7 @@ fn main() {
 			opened::source_folder,
 			settings::settings_get,
 			settings::settings_set_auto_updates,
+			settings::settings_check_updates,
 			settings::set_app_theme,
 			selftest::selftest_next,
 			selftest::selftest_file,

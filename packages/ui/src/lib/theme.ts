@@ -29,12 +29,10 @@ export function setThemePreference(pref: ThemePreference, persist = true): void 
 
 /** Fired on `window` when this page changes the theme (a person picked one). Not fired for `persist = false`. */
 export const THEME_CHANGE_EVENT = 'univerter:theme-change';
-/** Fired on `window` (by the Mac app) when another window changed the stored theme. */
-export const THEME_SYNC_EVENT = 'univerter:theme-sync';
 
 /**
- * Follow theme changes made elsewhere: another browser tab (a `storage` event) or another window of the Mac app
- * (THEME_SYNC_EVENT). Applies the stored theme to this page and calls `onchange` with it. Returns the stop function.
+ * Follow theme changes made in another browser tab (a `storage` event): applies the stored theme to this page and calls
+ * `onchange` with it. Returns the stop function.
  */
 export function watchThemePreference(onchange: (pref: ThemePreference) => void): () => void {
 	const sync = () => {
@@ -46,9 +44,5 @@ export function watchThemePreference(onchange: (pref: ThemePreference) => void):
 		if (e.key === THEME_STORAGE_KEY || e.key === null) sync();
 	};
 	window.addEventListener('storage', onStorage);
-	window.addEventListener(THEME_SYNC_EVENT, sync);
-	return () => {
-		window.removeEventListener('storage', onStorage);
-		window.removeEventListener(THEME_SYNC_EVENT, sync);
-	};
+	return () => window.removeEventListener('storage', onStorage);
 }

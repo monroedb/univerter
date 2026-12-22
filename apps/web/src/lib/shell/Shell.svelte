@@ -1,7 +1,8 @@
 <!--
   The app shell around every page except /design: skip link, category sidebar (bottom tab bar on phones), top bar
   with the ⌘K palette, page footer, toasts, the page-wide drop overlay and service worker registration.
-  The palette and its search index are loaded on first ⌘K / click, or when the browser is idle.
+  The palette and its search index are loaded on first ⌘K / click, or when the browser is idle. Settings (the gear) is
+  loaded on first use only; in the Mac app, Univerter → Settings… (⌘,) opens it too.
 -->
 <script lang="ts">
 	import { onMount, type Component, type Snippet } from 'svelte';
@@ -11,6 +12,7 @@
 	import House from '@lucide/svelte/icons/house';
 	import Coffee from '@lucide/svelte/icons/coffee';
 	import Laptop from '@lucide/svelte/icons/laptop';
+	import Settings from '@lucide/svelte/icons/settings';
 	import { CATEGORIES, type Category } from '@univerter/core';
 	import { AppShell, DropOverlay, Icon, Sidebar, Toaster, TopBar, type NavItem, type PickedFile } from '@univerter/ui';
 	import { CATEGORY_ICONS, categoryHref, routesIn, toolHref } from '../catalog';
@@ -71,7 +73,18 @@
 		paletteOpen = force ?? !paletteOpen;
 	}
 
+	// ---- settings (lazy) ----
+	let SettingsPanel = $state.raw<Component<{ open?: boolean }>>();
+	let settingsOpen = $state(false);
+	async function openSettings() {
+		SettingsPanel ??= (await import('../settings-panel/SettingsPanel.svelte')).default as Component<{ open?: boolean }>;
+		settingsOpen = true;
+	}
+
 	onMount(() => {
+		// Mac app: Univerter → Settings… (⌘,) brings this window back and opens Settings (src-tauri/src/main.rs).
+		const onOpenSettings = () => void openSettings();
+		if (__UNIVERTER_DESKTOP__) window.addEventListener('univerter:open-settings', onOpenSettings);
 		const onKey = (e: KeyboardEvent) => {
 			if ((e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'k') {
 				e.preventDefault();
@@ -87,10 +100,11 @@
 		if (!dev && !__UNIVERTER_DESKTOP__ && 'serviceWorker' in navigator) {
 			navigator.serviceWorker.register('/service-worker.js', { type: 'module', scope: '/' }).catch(() => {});
 		}
-		// Mac app: title bars and alerts follow the page's theme (and the Settings window's).
+		// Mac app: title bars and alerts follow the page's theme.
 		let stopTheme: (() => void) | undefined;
 		if (__UNIVERTER_DESKTOP__) void import('../desktop/app').then((m) => (stopTheme = m.followThemeInApp()));
 		return () => {
+			if (__UNIVERTER_DESKTOP__) window.removeEventListener('univerter:open-settings', onOpenSettings);
 			stopTheme?.();
 			window.removeEventListener('keydown', onKey);
 			globalThis.cancelIdleCallback?.(handle as number);
@@ -123,6 +137,11 @@
 				<a class="top-icon top-gh" href={REPO_URL} rel="noopener noreferrer" aria-label="Univerter on GitHub" data-tip="Univerter on GitHub"><GitHubMark size={20} /></a>
 				<a class="top-icon top-coffee" href={DONATE_URL} rel="noopener noreferrer" aria-label="Buy me a coffee" data-tip="Buy me a coffee"><Icon icon={Coffee} size={20} /></a>
 			{/snippet}
+			{#snippet trailing()}
+				<button type="button" class="top-icon top-settings" aria-label="Settings" aria-haspopup="dialog" data-tip="Settings" onclick={() => void openSettings()}>
+					<Icon icon={Settings} size={20} />
+				</button>
+			{/snippet}
 		</TopBar>
 	{/snippet}
 
@@ -143,6 +162,7 @@
 </AppShell>
 
 {#if Palette}<Palette bind:open={paletteOpen} />{/if}
+{#if SettingsPanel}<SettingsPanel bind:open={settingsOpen} />{/if}
 <DropOverlay {onfiles} />
 <Toaster />
 
@@ -197,6 +217,19 @@
 	.top-icon {
 		position: relative;
 		width: 40px;
+	}
+	button.top-icon {
+		padding: 0;
+		border: 0;
+		background: none;
+		font: inherit;
+		cursor: pointer;
+	}
+	/* the right-most tooltip would stick out of the page: anchor it to the button's right edge instead */
+	.top-icon.top-settings[data-tip]::after {
+		left: auto;
+		right: 0;
+		transform: none;
 	}
 	/* Tooltip for the icon-only link: on hover and on keyboard focus (a native title never shows on focus). The link's
 	   accessible name is its aria-label (which takes precedence over generated content); the tooltip repeats it visually. */
@@ -267,7 +300,8 @@
 		.brand-top {
 			display: inline-flex;
 		}
-		/* Phones: the Mac app link, GitHub and coffee live in the footer; the header keeps search, badge and theme. */
+		/* Phones: the Mac app link, GitHub and coffee live in the footer; the header keeps search, badge and Settings
+		   (the theme is in Settings). */
 		.top-link,
 		.top-gh,
 		.top-coffee {

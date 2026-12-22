@@ -37,8 +37,8 @@ rust-toolchain.toml           the pinned Rust release
   `apps/web/build-desktop/`, which `tauri.conf.json` uses as `frontendDist`. A compile-time constant,
   `__UNIVERTER_DESKTOP__` (Vite `define`), turns a few branches on: no service worker, Tauri's IPC endpoints in the
   page CSP, the `SharedArrayBuffer` shim in the engine worker (below), the app-only UI in `apps/web/src/lib/desktop/`
-  ("Save next to originals", files opened through macOS), the Settings page, and website-only links (the "Mac app"
-  link) hidden. In the website build the constant is `false` and those branches are removed, so no desktop code ships
+  ("Save next to originals", files opened through macOS), the Updates section of Settings, and website-only links (the
+  "Mac app" link) hidden. In the website build the constant is `false` and those branches are removed, so no desktop code ships
   on the website.
 - **Engines are unchanged.** The app runs the same `packages/engines/*` in the same worker pool as the website.
 
@@ -122,10 +122,12 @@ original. It uses the website's `FolderSaver`, so it never overwrites anything a
   Coffee…, Services, Hide, Quit.
 - **File:** Open… (⌘O), Close Window. **Edit:** the standard text commands. **View:** Full Screen. **Window:** Minimize,
   Zoom. **Help:** Univerter Website, Privacy, Source Code on GitHub, Open-Source Licences.
-- **Settings** (`src/settings.rs`, the page `apps/web/src/routes/settings/`): a small window with the two settings the
-  app has. *Check for updates automatically* is the same setting as the menu's checkbox and the first-launch question.
-  *Appearance* (System / Light / Dark) is the website's theme setting, shared by both windows; when it changes, the app
-  sets its own appearance to match (title bars, alerts) and the other window applies it.
+- **Settings** (`src/settings.rs`; the panel is `apps/web/src/lib/settings-panel/`, the same one the website opens
+  from its gear button): Univerter → Settings… (⌘,) or the gear brings the main window back if it's minimized or hidden
+  and opens the panel in it; there is no separate Settings window. The app adds an Updates section: *Check for updates
+  automatically* is the same setting as the menu's checkbox and the first-launch question (the two stay in step), and
+  *Check now* runs the same check as Check for Updates…. About shows the app's version. *Appearance* (System / Light /
+  Dark) is the website's theme setting; when it changes, the app sets its own appearance to match (title bars, alerts).
 - **About** (`src/about.rs`): AppKit's standard About panel with clickable links to the website, the source code and
   Buy Me a Coffee. The coffee address is `DONATE_URL` in `apps/web/src/lib/site.ts`, read at build time by `build.rs`.
 - Conversions keep running at full speed while the window is hidden (background throttling is off).

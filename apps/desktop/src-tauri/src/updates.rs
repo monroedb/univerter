@@ -71,8 +71,8 @@ impl Updates {
 		if let Some(item) = &*self.auto_item.lock().unwrap() {
 			let _ = item.set_checked(on);
 		}
-		// An open Settings window shows the new value (the menu's checkbox can change it behind the window's back).
-		if let Some(w) = app.get_webview_window(crate::settings::LABEL) {
+		// Settings (if open) shows the new value: the menu's checkbox can change it while the panel is open.
+		if let Some(w) = app.get_webview_window("main") {
 			let _ = w.eval("window.dispatchEvent(new Event('univerter:settings-sync'))");
 		}
 	}

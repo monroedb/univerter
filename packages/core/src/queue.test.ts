@@ -178,6 +178,23 @@ describe('BatchQueue: adding files', () => {
 		expect(queue.snapshot.rows[0]!.target).toBe('pdf-to-txt');
 	});
 
+	it('rememberTarget changes new rows only, never reports, and undefined forgets it', async () => {
+		const saved: string[] = [];
+		let stored: string | undefined;
+		const { queue } = setup(2, { defaultTarget: () => stored, onDefaultTargetChange: (f, id) => saved.push(`${f}=${id}`) });
+		queue.add([{ file: file('a.pdf') }]);
+		queue.setTargetForFormat('pdf', 'pdf-to-txt');
+		queue.rememberTarget('pdf', 'pdf-to-md');
+		queue.add([{ file: file('b.pdf') }]);
+		queue.rememberTarget('pdf', 'png-to-jpg'); // not a pdf converter: ignored
+		queue.add([{ file: file('c.pdf') }]);
+		queue.rememberTarget('pdf', undefined); // forgotten: the stored default (none) and then the first converter
+		stored = 'pdf-to-txt';
+		queue.add([{ file: file('d.pdf') }]);
+		expect(queue.snapshot.rows.map((r) => r.target)).toEqual(['pdf-to-txt', 'pdf-to-md', 'pdf-to-md', 'pdf-to-txt']);
+		expect(saved).toEqual(['pdf=pdf-to-txt']);
+	});
+
 	it('marks rows unsupported when the probe says so, with the readable reason', async () => {
 		const { queue, executor } = setup();
 		executor.probeResult = (j) => (j.converterId === 'pdf-to-txt' ? { kind: 'unsupported', reason: 'Not supported in this browser.' } : { kind: 'fallback', engineId: 'big', downloadBytes: 12e6 });

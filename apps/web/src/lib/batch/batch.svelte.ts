@@ -12,6 +12,9 @@ import { loadSettings, updateSettings, upgradeOptions } from '../settings';
 import { folderOf, planBatch } from '../download/plan';
 import { batchZipName, downloadRow, FolderSaver, saveZip } from '../download/save';
 import { pushRecent } from '../recent';
+import { defaultCores, targetOptions } from './choices';
+
+export { defaultCores };
 
 const EMPTY: QueueSnapshot = {
 	rows: [],
@@ -21,14 +24,6 @@ const EMPTY: QueueSnapshot = {
 
 /** Short type label for chips and "Set all <type> files": the canonical extension, e.g. "PDF". */
 export const typeLabel = (format: FormatId) => extensionFor(format).toUpperCase();
-
-/** Menu label for a converter: its output format, or the converter's own label when that is ambiguous or hidden. */
-function targetOptions(format: FormatId): Option[] {
-	const specs = registry.convertersFor(format);
-	const seen = new Map<FormatId, number>();
-	for (const s of specs) seen.set(s.to, (seen.get(s.to) ?? 0) + 1);
-	return specs.map((s) => ({ value: s.id, label: s.hidden || seen.get(s.to)! > 1 ? s.label : FORMATS[s.to].label }));
-}
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
@@ -41,6 +36,8 @@ export class BatchController {
 	zipping = $state(false);
 	/** Selected row ids (QueueTable checkboxes). Batch actions apply to the selection when it isn't empty. */
 	selected = $state.raw<ReadonlySet<string>>(new Set());
+	/** Bumped when the options are reset from Settings, so the options panel shows the new values. */
+	optionsVersion = $state(0);
 
 	readonly queue: BatchQueue;
 	readonly #ui = new WeakMap<QueueRow, { ui: QueueRowData; selected: boolean }>();
@@ -156,6 +153,31 @@ export class BatchController {
 	setOptions(converterId: string, values: OptionValues): void {
 		const resolved = this.queue.setOptions(converterId, values);
 		updateSettings((s) => void (s.options[converterId] = resolved));
+	}
+
+	/**
+	 * Settings → Formats: the output remembered for files of `format` added later (`undefined` forgets it). Rows
+	 * already in the queue keep their target.
+	 */
+	rememberTarget(format: FormatId, converterId: string | undefined): void {
+		updateSettings((s) => {
+			if (converterId) s.defaultTargets[format] = converterId;
+			else delete s.defaultTargets[format];
+		});
+		this.queue.rememberTarget(format, converterId);
+	}
+
+	/** Settings → Restore defaults: forget every remembered output format. */
+	forgetTargets(): void {
+		updateSettings((s) => void (s.defaultTargets = {}));
+		for (const f of Object.keys(FORMATS) as FormatId[]) this.queue.rememberTarget(f, undefined);
+	}
+
+	/** Settings → "Reset converter options": every converter back to its defaults, for files that haven't started. */
+	resetOptions(): void {
+		updateSettings((s) => void (s.options = {}));
+		for (const spec of registry.allIncludingHidden()) if (spec.options.fields.length) this.queue.setOptions(spec.id, {});
+		this.optionsVersion++;
 	}
 
 	setAutoDownload(on: boolean): void {
@@ -310,6 +332,3 @@ function unsupportedKind(code: string | undefined): UnsupportedKind {
 	}
 }
 
-export function defaultCores(): number {
-	return Math.max(1, (globalThis.navigator?.hardwareConcurrency ?? 2) - 1);
-}

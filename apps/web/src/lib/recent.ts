@@ -26,3 +26,12 @@ export function pushRecent(...slugs: string[]): void {
 		/* blocked or full: recents are a convenience */
 	}
 }
+
+/** Forget every recent converter. */
+export function clearRecent(): void {
+	try {
+		globalThis.localStorage?.removeItem(RECENT_KEY);
+	} catch {
+		/* blocked: nothing was stored */
+	}
+}

@@ -72,7 +72,8 @@ files in `fixtures/*/local/` and pass it with `--manifest`.
    the app: choose Done, then System Settings → Privacy & Security → Open Anyway.
 2. The first-launch question appears. "Check Automatically" ticks *Univerter → Check for Updates Automatically*; "Don't
    Check" leaves it unticked.
-3. Univerter → Settings… (⌘,): the update toggle matches the menu; Appearance switches both windows and the title bars.
+3. Univerter → Settings… (⌘,), also after ⌘M: the window comes back with Settings open; the update switch matches the
+   menu; Appearance switches the page and the title bar.
 4. Drag files from Finder onto the window: the overlay says "Drop to add N files", the files join the queue, and "Save
    next to originals" writes results beside them.
 5. Drop files on the Dock icon, use Open With → Univerter in Finder, and File → Open… (⌘O).
@@ -107,7 +108,8 @@ icons and logo from the same design. The `.dmg` window size and icon positions a
 
 - `src/main.rs`: the main window, the app menu, files handed over by macOS, the navigation lock (outside links open in
   the browser), downloads.
-- `src/settings.rs`: the Settings window (⌘,) and its commands; the page is `apps/web/src/routes/settings/`.
+- `src/settings.rs`: opening Settings (⌘,) in the main window and its commands; the panel is
+  `apps/web/src/lib/settings-panel/`.
 - `src/about.rs`: the About panel with clickable links. The coffee link is `DONATE_URL` from the website's `site.ts`,
   read at build time by `build.rs`.
 - `src/headers.rs`: applies the website's `apps/web/static/_headers` to every response.

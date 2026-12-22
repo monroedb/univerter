@@ -1,6 +1,8 @@
 <!--
   TopBar: logo slot, a search trigger showing ⌘K / Ctrl K keycaps (calls `onsearch`), the OnDeviceBadge and the
-  ThemeToggle, plus an optional `actions` snippet. Sticky; the search trigger shrinks to an icon on phones.
+  ThemeToggle, plus optional `actions` (before the badge) and `trailing` (after the theme) snippets. Sticky; the
+  search trigger shrinks to an icon on phones, where the theme toggle is hidden (`trailing` usually holds a Settings
+  button that has it).
 -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
@@ -17,8 +19,9 @@
 		searchLabel?: string;
 		showTheme?: boolean;
 		actions?: Snippet;
+		trailing?: Snippet;
 	}
-	let { logo, onsearch, searchLabel = 'Search converters', showTheme = true, actions }: Props = $props();
+	let { logo, onsearch, searchLabel = 'Search converters', showTheme = true, actions, trailing }: Props = $props();
 	let mac = $state(true);
 	$effect(() => {
 		mac = isApplePlatform();
@@ -38,6 +41,7 @@
 		{#if actions}{@render actions()}{/if}
 		<OnDeviceBadge />
 		{#if showTheme}<span class="theme"><ThemeToggle /></span>{/if}
+		{#if trailing}{@render trailing()}{/if}
 	</div>
 </header>
 
@@ -107,8 +111,6 @@
 		.slabel { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 		.keys { display: none; }
 		.end { gap: var(--space-2); }
-	}
-	@media (max-width: 26rem) {
 		.theme { display: none; }
 	}
 </style>

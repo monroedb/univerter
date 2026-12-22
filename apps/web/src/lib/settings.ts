@@ -78,6 +78,8 @@ export function loadSettings(): Settings {
 	}
 }
 
+const listeners = new Set<(s: Settings) => void>();
+
 /** Merge a change into the stored settings and return the result. Storage failures are ignored. */
 export function updateSettings(change: (s: Settings) => void): Settings {
 	const next = loadSettings();
@@ -88,7 +90,24 @@ export function updateSettings(change: (s: Settings) => void): Settings {
 	} catch {
 		/* quota or blocked: settings are a convenience */
 	}
+	for (const fn of listeners) fn(clean);
 	return clean;
+}
+
+/**
+ * Call `onchange` whenever the settings change: in this page (any `updateSettings`) or in another tab of the site
+ * (a `storage` event). Returns the stop function.
+ */
+export function watchSettings(onchange: (s: Settings) => void): () => void {
+	const onStorage = (e: StorageEvent) => {
+		if (e.key === SETTINGS_KEY || e.key === null) onchange(loadSettings());
+	};
+	listeners.add(onchange);
+	globalThis.addEventListener?.('storage', onStorage);
+	return () => {
+		listeners.delete(onchange);
+		globalThis.removeEventListener?.('storage', onStorage);
+	};
 }
 
 /**

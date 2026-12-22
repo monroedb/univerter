@@ -18,7 +18,7 @@
 	import DesktopActions from '../desktop/DesktopActions.svelte';
 	import OpenedFiles from '../desktop/OpenedFiles.svelte';
 	import { registry } from '../registry';
-	import { defaultCores } from './batch.svelte';
+	import { concurrencyOptions as concurrencyChoices, defaultCores } from './choices';
 	import { batchStore } from './store.svelte';
 
 	interface Props {
@@ -62,10 +62,7 @@
 		.flatMap((f) => FORMATS[f].extensions.map((e) => `.${e}`))
 		.join(',');
 
-	const concurrencyOptions = $derived([
-		{ value: 'auto', label: `Automatic (${cores})` },
-		...Array.from({ length: Math.max(8, cores * 2) }, (_, i) => ({ value: String(i + 1), label: String(i + 1) }))
-	]);
+	const concurrencyOptions = $derived(concurrencyChoices(cores));
 
 	// Options panel: one converter at a time. A tool page's own converter is always offered first.
 	const pinned = $derived(preferred ? registry.get(preferred) : undefined);
@@ -188,7 +185,7 @@
 			<p class="u-muted opt-note">
 				Applies to every file set to {current.label} that hasn't started yet. Your choices are remembered on this device.
 			</p>
-			{#key `${current.id}:${batch ? 1 : 0}`}
+			{#key `${current.id}:${batch ? 1 : 0}:${batch?.optionsVersion ?? 0}`}
 				<OptionsForm
 					schema={current.options}
 					values={batch?.queue.optionsFor(current.id) ?? {}}

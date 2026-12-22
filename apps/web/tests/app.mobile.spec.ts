@@ -9,7 +9,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { addFiles, openBatch, probed, row, rows, settled, watchNetwork } from './helpers';
 import { fixture } from './lib/cases';
 
-/** Pages to check. There is no separate settings page: batch settings live on every tool page (options, "Files at once"). */
+/** Pages to check. Settings is a panel (the gear), not a page; batch settings are also on every tool page. */
 const PAGES = ['/', '/documents/', '/images/', '/audio/', '/video/', '/data/', '/convert/png-to-jpg/', '/convert/mp4-to-webm/', '/privacy/'];
 
 async function noSideScroll(page: Page, what: string): Promise<void> {
