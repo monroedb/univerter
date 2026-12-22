@@ -626,6 +626,15 @@
 		.menu {
 			display: block;
 		}
+		/* the same height as the section menu beside it (a small Select: 36px, 40px on touch screens) */
+		.search {
+			height: 36px;
+		}
+		@media (pointer: coarse) {
+			.search {
+				height: 40px;
+			}
+		}
 		.row {
 			flex-direction: column;
 			align-items: stretch;

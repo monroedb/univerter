@@ -70,7 +70,12 @@
 	}
 	async function togglePalette(force?: boolean) {
 		await loadPalette();
-		paletteOpen = force ?? !paletteOpen;
+		const open = force ?? !paletteOpen;
+		// ⌘K from inside Settings: close Settings first, or the page a converter opens stays covered by it. Waiting for
+		// its `close` event lets Settings hand focus back (to the gear) before the palette takes it, so Esc in the
+		// palette returns there too.
+		if (open && settingsOpen) await closeSettings();
+		paletteOpen = open;
 	}
 
 	// ---- settings (lazy) ----
@@ -79,6 +84,15 @@
 	async function openSettings() {
 		SettingsPanel ??= (await import('../settings-panel/SettingsPanel.svelte')).default as Component<{ open?: boolean }>;
 		settingsOpen = true;
+	}
+	function closeSettings(): Promise<void> {
+		const dialog = document.querySelector<HTMLDialogElement>('dialog.sp[open]');
+		settingsOpen = false;
+		if (!dialog) return Promise.resolve();
+		return new Promise((done) => {
+			dialog.addEventListener('close', () => done(), { once: true });
+			setTimeout(done, 500); // in case `close` never comes
+		});
 	}
 
 	onMount(() => {
