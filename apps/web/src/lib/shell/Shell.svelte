@@ -299,7 +299,7 @@
 	}
 	.footer p {
 		margin: 0;
-		max-width: 52ch;
+		max-width: 33.8694em; /* 52ch of Bricolage 400; em, not ch, so the width holds while the fallback font shows */
 	}
 	.footer nav {
 		display: flex;

@@ -94,7 +94,7 @@
 	}
 	.hero .u-lead {
 		margin: 0;
-		max-width: 56ch;
+		max-width: 36.4747em; /* 56ch of Bricolage 400; em, not ch, so the width holds while the fallback font shows */
 	}
 	.h2 {
 		margin: 0 0 var(--space-4);

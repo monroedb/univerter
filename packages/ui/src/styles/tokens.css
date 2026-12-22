@@ -11,6 +11,7 @@
  *   Display + body: "Bricolage Grotesque Variable", wght axis only (200-800), SIL OFL 1.1,
  *                   npm @fontsource-variable/bricolage-grotesque (wght.css: 41 KB latin woff2)
  *   Mono:           "IBM Plex Mono" 400/500 latin, SIL OFL 1.1, npm @fontsource/ibm-plex-mono (15 KB each)
+ *   Until Bricolage loads: "Bricolage Fallback" (fonts-fallback.css), local Arial sized to Bricolage's widths.
  *
  * Breakpoints (CSS vars cannot be used in @media, so these are documentation):
  *   sm 40rem (640px) | md 48rem (768px, sidebar collapses below this) | lg 64rem (1024px)
@@ -83,8 +84,8 @@
      block below (custom properties resolve where they are declared, not where they are used). */
 
   /* ---- typography ---- */
-  --font-display: "Bricolage Grotesque Variable", "Bricolage Grotesque", "Helvetica Neue", Arial, system-ui, sans-serif;
-  --font-body: "Bricolage Grotesque Variable", "Bricolage Grotesque", "Helvetica Neue", Arial, system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque Variable", "Bricolage Grotesque", "Bricolage Fallback", "Helvetica Neue", Arial, system-ui, sans-serif;
+  --font-body: "Bricolage Grotesque Variable", "Bricolage Grotesque", "Bricolage Fallback", "Helvetica Neue", Arial, system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --text-2xs: 0.6875rem;  /* 11 kbd */
   --text-xs: 0.75rem;     /* 12 labels, chips */

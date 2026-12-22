@@ -1,0 +1,58 @@
+/* Fallback face for Bricolage Grotesque: local Arial (macOS, iOS and Windows ship it; Linux maps it to Liberation
+ * Sans, which has Arial's metrics), resized to take the same room as Bricolage. Text shown before the woff2 arrives
+ * then breaks into the same lines, so the page doesn't jump when Bricolage swaps in.
+ *
+ * size-adjust: tuned per weight band (400 body, 600/700 labels, 800 titles; 500 sits in between) so that text on
+ * every page in the sitemap, at 1350 and 412 px wide, breaks into the same lines as Bricolage. Bricolage is wider
+ * at heavier weights than Arial Bold, so each band gets its own value. Helvetica Neue was measured too and matched
+ * worse than Arial.
+ * ascent/descent/line-gap: Bricolage's own (930 / 270 / 0 per 1000), divided by size-adjust because the browser
+ * scales the overrides too.
+ * The 400 value is a narrow fit (104.84 to 104.88 clears every page), so changing page text can undo it for that page.
+ * Check with: node apps/web/scripts/font-shift.mjs (needs a fresh build).
+ */
+@font-face {
+  font-family: "Bricolage Fallback";
+  src: local("ArialMT"), local("Arial");
+  font-weight: 1 449;
+  size-adjust: 104.86%;
+  ascent-override: 88.69%;
+  descent-override: 25.75%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Bricolage Fallback";
+  src: local("ArialMT"), local("Arial");
+  font-weight: 450 549;
+  size-adjust: 105.9%;
+  ascent-override: 87.82%;
+  descent-override: 25.5%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Bricolage Fallback";
+  src: local("Arial-BoldMT"), local("Arial Bold");
+  font-weight: 550 649;
+  size-adjust: 99.8%;
+  ascent-override: 93.19%;
+  descent-override: 27.05%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Bricolage Fallback";
+  src: local("Arial-BoldMT"), local("Arial Bold");
+  font-weight: 650 749;
+  size-adjust: 100.8%;
+  ascent-override: 92.26%;
+  descent-override: 26.79%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Bricolage Fallback";
+  src: local("Arial-BoldMT"), local("Arial Bold");
+  font-weight: 750 1000;
+  size-adjust: 101.9%;
+  ascent-override: 91.27%;
+  descent-override: 26.5%;
+  line-gap-override: 0%;
+}

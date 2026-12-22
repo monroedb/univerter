@@ -116,6 +116,10 @@ tactile, hard-edged touches where physical feedback helps (the main action, keys
   weight change). `prefers-reduced-motion` removes all movement.
 - Fonts: **Bricolage Grotesque** (variable, OFL) for display and body, **IBM Plex Mono** (OFL) for file names/sizes, self-hosted
   woff2, Latin subset. Font bytes are tracked separately from the shell budget (target ≤ 80 KB woff2 on first paint).
+  Until Bricolage arrives, text shows in "Bricolage Fallback" (local Arial resized per weight, `fonts-fallback.css`) so it
+  breaks into the same lines and nothing jumps when the font swaps in; text widths use `em`, not `ch` (a `ch` is the
+  width of "0" in whichever font is showing). `node apps/web/scripts/font-shift.mjs` checks every sitemap page with the
+  woff2 delayed 700 ms (layout shift < 0.1 at 1350 and 412 px).
 - Components are restyled soft: e.g. ProgressBar is a rounded pill with soft diagonal stripes while working; DropZone is a
   tinted, rounded panel (no dashed border) whose tint deepens on drag-over. All of them are shown at `/design`.
 
@@ -149,7 +153,8 @@ two-column PDF** whose content stream order differs from reading order. Symbol /
 
 ### D12. Testing
 Vitest per package (fixture in → expected out), Playwright for e2e (every converter, 30-file mixed batch, no-network,
-offline, mobile viewport), Lighthouse budget (perf ≥ 95, a11y = 100). Your own or large test files go in
+offline, mobile viewport), Lighthouse budget (perf ≥ 95, a11y = 100), font-swap layout shift < 0.1 on every page
+(`apps/web/scripts/font-shift.mjs`). Your own or large test files go in
 `fixtures/<category>/local/` (gitignored); the local-corpus tests run over them when present and skip otherwise.
 
 ### D13. Third-party material stays out of the repository

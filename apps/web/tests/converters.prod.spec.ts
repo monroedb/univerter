@@ -29,7 +29,18 @@ function record(slug: string, converter: string, outcome: Outcome, detail: strin
 }
 
 async function statusText(page: Page, name: string): Promise<string> {
-	return (await row(page, name).locator('.c-status').innerText()).replace(/\s+/g, ' ').trim();
+	// Rows use content-visibility: auto, and WebKit gives an empty innerText for a row it hasn't painted (below the
+	// fold). Playwright's scrollIntoViewIfNeeded doesn't move such a row in WebKit, so scroll with the DOM and let a
+	// frame paint before reading.
+	const cell = row(page, name).locator('.c-status');
+	await cell.evaluate(
+		(el) =>
+			new Promise((done) => {
+				el.scrollIntoView({ block: 'center' });
+				requestAnimationFrame(() => requestAnimationFrame(done));
+			})
+	);
+	return (await cell.innerText()).replace(/\s+/g, ' ').trim();
 }
 
 test.describe.configure({ mode: 'parallel' });

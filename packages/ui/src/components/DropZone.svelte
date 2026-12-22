@@ -167,7 +167,7 @@
 		letter-spacing: var(--tracking-heading);
 	}
 	.helper {
-		max-width: 34ch;
+		max-width: 22.1454em; /* 34ch of Bricolage 400; em, not ch, so the width holds while the fallback font shows */
 		color: var(--color-ink-muted);
 	}
 	.actions {

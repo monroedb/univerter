@@ -145,7 +145,7 @@
 	}
 	.intro .u-lead {
 		margin: 0;
-		max-width: 68ch;
+		max-width: 44.2907em; /* 68ch of Bricolage 400; em, not ch, so the width holds while the fallback font shows */
 	}
 	.status {
 		display: flex;

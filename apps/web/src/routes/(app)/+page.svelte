@@ -60,11 +60,11 @@
 	}
 	.intro h1 {
 		margin: 0;
-		max-width: 14ch;
+		max-width: 9.38em; /* 14ch of Bricolage 800; em, not ch, so the width holds while the fallback font shows */
 	}
 	.intro .u-lead {
 		margin: 0;
-		max-width: 60ch;
+		max-width: 39.0801em; /* 60ch of Bricolage 400 */
 	}
 	.intro.has-rows h1 {
 		font-size: var(--text-3xl);
